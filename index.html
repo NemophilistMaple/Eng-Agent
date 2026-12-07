@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>智探工程 · 关于工程心理学，你想了解……</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 装饰背景：柔和色块，让页面不空 -->
+<div class="deco" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <span class="ring r1"></span><span class="ring r2"></span>
+  <span class="doodle d1">✦</span><span class="doodle d2">◌</span><span class="doodle d3">✳</span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">智</span>
+    <div><h1>智探工程</h1><p>工程心理学 · 从认知到设计</p></div>
+  </div>
+  <nav class="topnav" id="topnav" aria-label="主导航">
+    <span class="nav-slider" id="navSlider" aria-hidden="true"></span>
+    <button type="button" data-view="intro" class="active">导引</button>
+    <button type="button" data-view="chat">对话</button>
+    <button type="button" data-view="learn">学习中心</button>
+    <button type="button" data-view="lab">在线实验</button>
+    <button type="button" class="nav-more" id="navMore" aria-label="更多" title="更多">···</button>
+  </nav>
+</header>
+
+<!-- 隐蔽入口：密钥解锁面板 -->
+<div class="lock-panel" id="lockPanel" hidden>
+  <div class="lock-card">
+    <button type="button" class="lock-close" id="lockClose" aria-label="关闭">×</button>
+    <span class="lock-icon" aria-hidden="true">🔒</span>
+    <h3>教学评估入口</h3>
+    <p>此区域仅用于课程评估，请输入访问密钥。</p>
+    <form id="lockForm">
+      <input type="password" id="lockKey" placeholder="输入密钥" autocomplete="off" aria-label="访问密钥">
+      <button type="submit">进入</button>
+    </form>
+    <div class="lock-err" id="lockErr" hidden>密钥不正确，请重试。</div>
+  </div>
+</div>
+
+<!-- 知识卡详情弹层 -->
+<div class="card-modal" id="cardModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button type="button" class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="modal-week" id="modalWeek"></div>
+    <h3 id="modalTitle"></h3>
+    <p class="modal-def" id="modalDef"></p>
+    <div class="modal-eg" id="modalEg"></div>
+    <div class="modal-src" id="modalSrc"></div>
+    <div class="modal-actions">
+      <button type="button" id="modalAsk">让智探工程展开讲讲 →</button>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <!-- ── 导引页 ─────────────────────────────────── -->
+  <section id="view-intro" class="view active" aria-label="导引页">
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">✦ 北京师范大学《工程心理学》学习伙伴</span>
+        <h2>关于工程心理学，<br>你想了解<em>什么</em>？</h2>
+        <p class="lead">从「看见之后怎么判断」到「设计如何不让人出错」——这里有一本随时能问的课程助手、
+          87 张可检索的知识卡，以及两个能亲手玩的经典实验。</p>
+        <div class="actions">
+          <button class="btn-primary" type="button" data-view="chat">我想询问 →</button>
+          <button class="btn-secondary" type="button" id="exploreBtn">我想先自行探索 ↓</button>
+        </div>
+        <div class="hero-stats">
+          <div><b>87</b><span>张知识卡</span></div>
+          <div><b>15</b><span>张周次卡</span></div>
+          <div><b>2</b><span>个在线实验</span></div>
+        </div>
+        <div class="scroll-hint">往下划，先看看四个知识系列 <span aria-hidden="true">↓</span></div>
+      </div>
+      <!-- 右侧：精选知识卡轮播（自动滚动，点击进入对应知识卡） -->
+      <div class="hero-carousel" aria-label="精选知识卡轮播">
+        <div class="carousel-head">
+          <span class="carousel-label"><span aria-hidden="true">✦</span> 知识卡轮播</span>
+          <div class="carousel-nav">
+            <button type="button" id="carPrev" aria-label="上一张">‹</button>
+            <span id="carCount" aria-live="polite">— / —</span>
+            <button type="button" id="carNext" aria-label="下一张">›</button>
+            <button type="button" id="carToggle" class="car-toggle" aria-label="暂停自动播放" aria-pressed="false" title="暂停自动播放">❚❚</button>
+          </div>
+        </div>
+        <div class="carousel-viewport" id="carViewport">
+          <div class="carousel-track" id="carTrack"></div>
+        </div>
+        <div class="carousel-dots" id="carDots" aria-label="选择知识卡"></div>
+        <p class="carousel-total" id="carTotal"></p>
+        <p class="carousel-tip">自动播放可随时暂停 · 悬停暂停 · 点击卡片直接进入该知识卡 →</p>
+      </div>
+    </div>
+
+    <div class="preview" id="preview">
+      <h3>四个系列，一条主线</h3>
+      <p>点一个系列，周次会横向展开；也可以在学习中心直接检索关键词。</p>
+      <div class="series-grid" id="previewGrid"></div>
+      <div class="preview-note"><span aria-hidden="true">✳</span> 从认知心理学、实验心理学到工程心理学，每一步都有可动手的落点。</div>
+    </div>
+  </section>
+
+  <!-- ── 对话页：左侧常驻历史栏 + 右侧聊天区 ─────── -->
+  <section id="view-chat" class="view" aria-label="智能体对话">
+    <div class="chat-shell">
+      <aside class="history" id="historyPanel" aria-label="历史对话">
+        <div class="history-brand">
+          <span class="history-mark" aria-hidden="true">智</span>
+          <span><b>智探工程</b><small>工程心理学 · 学习伙伴</small></span>
+        </div>
+        <button type="button" class="history-new" id="histNew">＋ 新建对话</button>
+        <div class="history-section-title"><span>最近对话</span><span>标题自动生成，点 ✎ 可修改</span></div>
+        <div class="history-list" id="historyList"></div>
+        <div class="history-foot">对话只保存在本机浏览器<br>服务器仅记录调用日志</div>
+        <button type="button" class="history-close" id="histClose" aria-label="收起侧栏">×</button>
+      </aside>
+      <div class="chat-main">
+        <div class="inner" id="chatScroll">
+          <div class="chat-intro">
+            <div class="chat-intro-row">
+              <div><h2>问智探工程</h2><p>回答依据 W01–W10 课程卡与 X01–X05 拓展专题；出处以引文形式给出。</p></div>
+              <button type="button" class="hist-btn" id="histBtn" aria-label="展开或收起历史对话">历史对话 <span id="histCount">0</span></button>
+            </div>
+          </div>
+          <div class="suggest" aria-label="猜你想问">
+            <div class="suggest-head"><span aria-hidden="true">✦</span>猜你想问</div>
+            <div class="chips" id="chips">
+              <button class="chip" type="button" data-q="用生活例子讲讲 d′ 和判断标准有什么区别？"><span class="kind">概念</span>d′ 和判断标准有什么区别？</button>
+              <button class="chip" type="button" data-q="为什么 ICU 的报警太多，反而可能让病人更不安全？请用信号检测论解释。"><span class="kind">设计</span>报警太多为什么更不安全？</button>
+              <button class="chip" type="button" data-q="我理解 SEEV 就是「哪里最亮就看哪里」，这个理解对吗？请纠正我。"><span class="kind">核查</span>SEEV 就是「哪里亮看哪里」吗？</button>
+              <button class="chip" type="button" data-q="信号检测论和注意实验室有什么关系？我在做作业一和作业二。"><span class="kind">串联</span>SDT 和注意实验怎么接起来？</button>
+              <button class="chip" type="button" data-q="工作记忆容量到底是 7±2 还是 4±1？课程用哪个口径？"><span class="kind">辨析</span>7±2 还是 4±1？</button>
+            </div>
+          </div>
+          <div id="log" role="log" aria-live="polite"><p class="empty">还没有对话。点上面的「猜你想问」开始，或直接提问。</p></div>
+        </div>
+        <form class="composer" id="f">
+          <div class="row">
+            <textarea id="q" rows="2" aria-label="输入问题" placeholder="问一个工程心理学的问题……（Enter 发送，Shift+Enter 换行）"></textarea>
+            <button id="send" class="send" type="submit">发送</button>
+          </div>
+          <div class="hint"><span id="ver">v6</span> · 对话会记录在课程服务器，请勿填写个人信息 · 当前会话 <span id="sess">—</span></div>
+        </form>
+      </div><!-- /chat-main -->
+    </div><!-- /chat-shell -->
+  </section>
+
+  <!-- ── 学习中心（系列横向 / 周次横向 / 专题分栏）───── -->
+  <section id="view-learn" class="view" aria-label="学习中心">
+    <div class="inner inner-wide">
+      <div class="learn-head">
+        <div><h2>学习中心</h2><p>选系列 → 横向浏览周次 → 点周次看专题。</p></div>
+        <div class="searchbox">
+          <input type="search" id="searchInput" placeholder="检索：d′、SEEV、变化盲、认知负荷…" aria-label="检索知识点">
+          <button type="button" id="searchBtn">检索</button>
+        </div>
+      </div>
+      <div id="searchResult" class="search-result" hidden></div>
+
+      <!-- 系列横向选择 -->
+      <div class="series-tabs" id="seriesTabs" role="tablist"></div>
+
+      <!-- 深挖主线（仅 SDT 系列显示） -->
+      <div class="deep" id="deepCard">
+        <h3>深挖主线 · 信号检测论 × 注意实验室</h3>
+        <p class="line">看见之后怎么判断（SDT） → 信号能不能进来（注意）</p>
+        <p>雷达员如果根本没看那块屏幕，d′ 再高也等于 0。这条线把作业一与作业二接到一起。</p>
+        <div class="route" aria-label="知识路线">
+          <span>W3–4 SDT</span><i>→</i><span>W5 SEEV / 变化盲</span><i>→</i><span>W6 搜索 / 多资源</span><i>→</i><span>W7 显示</span><i>→</i><span>W8 态势感知</span>
+        </div>
+        <button class="ask" type="button" data-q="用作业一和作业二的例子，讲讲 SDT 和注意实验室这条主线。">让智探工程讲这条主线 →</button>
+      </div>
+
+      <!-- 周次横向轨道 -->
+      <div class="week-track" id="weekTrack"></div>
+
+      <!-- 课程主线：填充并串起十周 -->
+      <div class="path-block">
+        <div class="path-head">
+          <h3>一条主线，从认知到设计</h3>
+          <p>工程心理学把信息加工拆成六个环节。点任一环节，跳到对应周次。</p>
+        </div>
+        <div class="path-flow" id="pathFlow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 在线实验 ───────────────────────────────── -->
+  <section id="view-lab" class="view" aria-label="在线实验">
+    <div class="inner">
+      <div class="learn-head"><div><h2>在线实验</h2><p>把课堂原理亲手跑一遍。</p></div></div>
+      <div class="lab-grid">
+        <article class="lab-card" data-tone="sky">
+          <div class="top"><span class="ic" aria-hidden="true">📡</span><div><h3>SDT 探测实验室</h3><div class="note" style="margin-top:0">雷达 / 法律证据 / 工业探伤</div></div></div>
+          <p>三种场景、不同支付矩阵，亲手体验判断标准如何随代价漂移；含 d′ / β / ROC 实时演示与多轮对比。</p>
+          <div class="acts">
+            <button class="primary" type="button" data-lab="sdt">进入实验</button>
+            <button class="secondary" type="button" data-guide="sdt">实验说明</button>
+          </div>
+        </article>
+        <article class="lab-card" data-tone="orange">
+          <div class="top"><span class="ic" aria-hidden="true">👁</span><div><h3>Attention Lab</h3><div class="note" style="margin-top:0">视觉搜索 / Stroop / 返回抑制</div></div></div>
+          <p>三个经典注意范式，可选摄像头眼动追踪；复现经典效应后加入自己的改进，数据可提交课程平台。</p>
+          <div class="acts">
+            <a class="primary" href="https://nemophilistmaple.github.io/AttentionLab/" target="_blank" rel="noopener">进入实验</a>
+            <button class="secondary" type="button" data-guide="attn">实验说明</button>
+          </div>
+        </article>
+      </div>
+      <div class="lab-frame-wrap" id="labFrameWrap" hidden>
+        <div class="bar"><span>SDT 探测实验室</span><button type="button" id="closeLab">关闭</button></div>
+        <iframe id="labFrame" title="SDT 探测实验室" src="about:blank"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SDT 打开方式 -->
+<div class="card-modal" id="sdtOpen" hidden>
+  <div class="modal-card open-card" role="dialog" aria-modal="true" aria-labelledby="sdtOpenTitle">
+    <button type="button" class="modal-close" id="sdtOpenClose" aria-label="关闭">×</button>
+    <div class="modal-week">SDT 探测实验室</div>
+    <h3 id="sdtOpenTitle">选择打开方式</h3>
+    <p class="modal-def">在站内打开可随时回到说明；新窗口打开能用整个屏幕，适合认真做完 100 个试次。</p>
+    <div class="open-choices">
+      <button type="button" class="primary" id="sdtInSite">当前窗口打开<span>在本页展开实验</span></button>
+      <button type="button" class="secondary" id="sdtNewTab">新窗口打开<span>在新标签页全屏做</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 实验说明 -->
+<div class="card-modal" id="labGuide" hidden>
+  <div class="modal-card guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <button type="button" class="modal-close" id="guideClose" aria-label="关闭">×</button>
+    <div class="modal-week" id="guideKind">实验说明</div>
+    <h3 id="guideTitle"></h3>
+    <div class="guide-meta" id="guideMeta"></div>
+    <p class="guide-lead" id="guideLead"></p>
+    <ol class="guide-steps" id="guideSteps"></ol>
+    <div class="guide-tip" id="guideTip"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="knowledge.js"></script>
+<script src="agent.js"></script>
+<script src="chat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
