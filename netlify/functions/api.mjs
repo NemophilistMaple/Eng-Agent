@@ -14,23 +14,37 @@ import worker from '../../server/worker.js';
 
 const PREFIX = '/.netlify/functions/api';
 
-// 只挑 worker.js 需要的变量，避免把 Netlify 自己的环境变量一起传进去
-const ENV_KEYS = [
-  'UPSTREAM',
-  'PROJECT_CODE',
-  'ACCESS_CODE',
-  'TOKEN_SECRET',
-  'ALLOWED_ORIGINS',
-  'TOKEN_TTL_MS',
-  'TESTS_JSON',
-];
+/**
+ * 把环境变量名归一化后再匹配。
+ *
+ * 原因：Netlify 的函数运行时里 process.env 不是普通对象，
+ * 用 'NAME' in process.env 会得到 false，按字面量精确取键也不稳定；
+ * 只有 Object.keys() 枚举 + 逐键取值是可靠的。
+ * 归一化同时容忍大小写差异、多余分隔符与不可见字符。
+ */
+const ENV_MAP = {
+  UPSTREAM: 'UPSTREAM',
+  PROJECTCODE: 'PROJECT_CODE',
+  ACCESSVJSD: 'ACCESS_CODE',
+  ACCESSCODE: 'ACCESS_CODE',
+  TOKENSECRET: 'TOKEN_SECRET',
+  ALLOWEDORIGINS: 'ALLOWED_ORIGINS',
+  TOKENTTLMS: 'TOKEN_TTL_MS',
+  TESTSJSON: 'TESTS_JSON',
+};
+
+function normalizeKey(k) {
+  return String(k).toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
 
 function pickEnv() {
   const env = {};
-  for (const k of ENV_KEYS) {
-    const v = process.env[k];
-    // 空字符串与纯空白都视为未配置
-    if (v !== undefined && String(v).trim() !== '') env[k] = String(v).trim();
+  for (const k of Object.keys(process.env)) {
+    const canonical = ENV_MAP[normalizeKey(k)];
+    if (!canonical) continue;
+    const raw = process.env[k];
+    const val = raw === undefined || raw === null ? '' : String(raw).trim();
+    if (val !== '') env[canonical] = val;
   }
   return env;
 }
@@ -43,30 +57,7 @@ function restorePath(request) {
   return new Request(new URL(path + url.search, url.origin), request);
 }
 
-// 临时诊断：?probe=1 时返回相关环境变量的“名字 + 值长度”，不返回值本身
-function probe() {
-  const re = /ACCESS|CODE|PASS|SECRET|UPSTREAM|TOKEN/i;
-  const names = Object.keys(process.env).filter((k) => re.test(k)).sort();
-  const rows = names.map((k) => ({
-    name: k,
-    len: String(process.env[k] || '').length,
-    nameLen: k.length,
-    codepoints: Array.from(k).map((c) => {
-      const cp = c.codePointAt(0);
-      return cp > 126 || cp < 32 ? cp : c;
-    }),
-    direct: process.env[k] === undefined ? 'undefined' : 'ok',
-  }));
-  return { rows, hasAsciiKey: 'ACCESS_CODE' in process.env };
-}
-
 export default async function handler(request) {
-  const url = new URL(request.url);
-  if (url.pathname === '/api/health' && url.searchParams.get('probe') === '1') {
-    return new Response(JSON.stringify(probe(), null, 2), {
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-    });
-  }
   return worker.fetch(restorePath(request), pickEnv());
 }
 
