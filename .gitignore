@@ -1,0 +1,13 @@
+# ── 机密：绝不进公开仓库 ─────────────────────────
+server/.dev.vars
+server/tests.json
+.workbuddy/
+
+# ── 依赖、构建产物与临时文件 ─────────────────────
+node_modules/
+server/node_modules/
+.wrangler/
+*.log
+.DS_Store
+Thumbs.db
+__*.html

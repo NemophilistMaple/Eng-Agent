@@ -1,0 +1,11 @@
+{
+  "name": "eng-agent-server",
+  "private": true,
+  "type": "module",
+  "description": "智探工程 · 后端代理（隐藏课程项目码与测试台口令）",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "pack:tests": "node build-tests.js",
+    "deploy": "wrangler deploy"
+  }
+}

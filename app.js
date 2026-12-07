@@ -189,13 +189,28 @@
   };
   document.getElementById('lockClose').onclick = () => { lockPanel.hidden = true; };
   lockPanel.onclick = (e) => { if (e.target === lockPanel) lockPanel.hidden = true; };
-  document.getElementById('lockForm').onsubmit = (e) => {
+  // 口令不在前端比对：交给后端 /api/auth，成功后只拿回一枚短期 token，
+  // 口令本身既不写进源码，也不留在浏览器里。
+  document.getElementById('lockForm').onsubmit = async (e) => {
     e.preventDefault();
-    if (document.getElementById('lockKey').value.trim() === 'EngAgent') {
+    const input = document.getElementById('lockKey');
+    const err = document.getElementById('lockErr');
+    const btn = e.target.querySelector('button[type="submit"]');
+    const code = input.value.trim();
+    if (!code) { err.textContent = '请输入访问口令。'; err.hidden = false; return; }
+    err.hidden = true;
+    if (btn) { btn.disabled = true; btn.textContent = '校验中…'; }
+    try {
+      await window.authAgent(code);
+      input.value = '';
+      lockPanel.hidden = true;
       window.location.href = 'eval.html';
-    } else {
-      document.getElementById('lockErr').hidden = false;
-      document.getElementById('lockKey').select();
+    } catch (ex) {
+      err.textContent = (ex && ex.message) || '口令不正确，请重试。';
+      err.hidden = false;
+      input.select();
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '进入'; }
     }
   };
 

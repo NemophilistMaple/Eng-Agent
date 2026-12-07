@@ -1,0 +1,7 @@
+# 本地开发变量（复制成 .dev.vars 后填真值；.dev.vars 不进仓库）
+UPSTREAM=https://attention-lab-production.up.railway.app
+PROJECT_CODE=填课程 6 位项目码
+ACCESS_CODE=自己设一个口令，别再沿用旧的那个
+TOKEN_SECRET=随机长串，建议 48 位以上
+ALLOWED_ORIGINS=*
+TESTS_JSON=tests.json

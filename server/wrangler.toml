@@ -1,0 +1,18 @@
+# Cloudflare Worker 配置
+# 部署：npx wrangler deploy（在 server/ 目录）
+# 秘密不要写在这里，用 wrangler secret put 或控制台变量设置。
+
+name = "eng-agent-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 非机密变量
+[vars]
+ALLOWED_ORIGINS = "https://nemophilistmaple.github.io,http://127.0.0.1:8787,http://localhost:8787"
+
+# 机密变量（在控制台 Settings → Variables and Secrets 里加，或用 CLI 设置）：
+#   UPSTREAM       课程代理根地址
+#   PROJECT_CODE   课程 6 位项目码
+#   ACCESS_CODE    测试台口令
+#   TOKEN_SECRET   随机长串（签 token 用）
+#   TESTS_JSON     测试集 JSON（build-tests.js 生成后粘贴）

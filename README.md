@@ -1,4 +1,5 @@
-> 公开链接（GitHub Pages）：尚未部署，后续补上后替换本行。项目码：P3HGHC（公开）。前端没有任何密钥。
+> 公开链接（GitHub Pages）：尚未部署。**前端不含任何密钥，也不含课程项目码**——
+> 项目码与测试台口令都只在 `server/` 的后端环境变量里，浏览器抓包也看不到（见「后端代理」一节）。
 
 # 作业三：智探工程 · 工程心理学学习智能体
 
@@ -112,7 +113,8 @@ AI 只起草初稿；逐条回查 PDF 后才写入 `knowledge.js`。具体做法
    两边「实验说明」都是页内弹层，按实验文档概括操作流程：SDT 为选场景 → 定参数 → 按 Y/N 判断 → 看结算 → 理论演示；
    Attention 为知情同意 → 视觉搜索 / Stroop / 返回抑制的按键规则 → 可选眼动校准 → 看结果。
    页面上**不暴露项目码与本地运行路径**，被试只需知道有两个实验、怎么开始。
-5. **测试台**：公共导航不直接暴露。点顶栏最右「···」→ 输入密钥 `EngAgent` → 才进入 `eval.html`。
+5. **测试台**：公共导航不直接暴露。点顶栏最右「···」→ 输入**访问口令**（由后端 `/api/auth` 比对，
+   前端只留 12 小时有效的 HMAC 令牌）→ 才进入 `eval.html`；没有令牌时测试台显示口令闸门，题目也不会下发。
    支持**从历史对话导入真实问答**（补参考答案要点后即可判定）、**标签数值评分**（0–100 分、按维度聚合）与
    **输出模式优化建议**（可复制规则片段粘回 `agent.js`）；评分与导入题保存在本机，CSV 增加 `tags/score/source` 列。
    v6 起表格**外层双向滚动 + 表头吸附**，回答列最小 340 px（不再把「运行」挤成竖排）；窄屏自动改为卡片式。
@@ -225,7 +227,10 @@ X 专题引用改用「拓展资料里这样说：『……』（X01 专题）�
 本版没有改知识卡与参考答案，15 题口径与 v5 完全可比；未重跑代理，因此没有新增 CSV（v1–v5 仍为历史证据）。
 
 **v6 自查记录（无新增代理跑分，只做代码与界面验证）**
-- 6 个 JS（`app.js` / `agent.js` / `chat.js` / `config.js` / `knowledge.js` / `tests.js`）与 `eval.html` 内联脚本全部通过 `node --check`；
+- 前端 6 个 JS（`app.js` / `agent.js` / `chat.js` / `config.js` / `knowledge.js` / `tests.js`）与 `eval.html` 内联脚本、
+  后端 3 个文件（`server/worker.js` / `dev-server.js` / `build-tests.js`）全部通过 `node --check`；
+- 代理链路实测：`/api/health` 五项就绪；错口令返回「口令不正确」，正确口令签发 92 字符令牌并跳转 `eval.html`；
+  `/api/tests` 无令牌 401、带令牌返回 15 题；`/api/label` 无令牌 401；`/api/chat` 能透传（当时课程侧当日 token 额度已用完，返回 429 文案）；
 - `index.html` 无缺失 / 重复 id，四个视图（导引 / 对话 / 学习中心 / 在线实验）`?view=` 直达均正确激活；
 - 对比度实测：`--ink-400` 对奶油底 4.66:1、对白底 4.84:1；`--ink-500` 为 4.95:1 / 5.14:1，均达 WCAG AA；
 - 轮播：暂停后计数停在 `1 / 6` 不再前进；`--force-prefers-reduced-motion` 下按钮初始为暂停态（图标 ▶、`aria-pressed="true"`）；
@@ -233,7 +238,7 @@ X 专题引用改用「拓展资料里这样说：『……』（X01 专题）�
 - 引文附注：讲 W05 变化盲时引到「变化盲」而非 SEEV；回答已含引文不重复追加；X01 输出「拓展资料里这样说」；
 - 响应式：390 px 下 `scrollWidth` 未超出视口；测试台 ≤820 px 转卡片式且不显示空表头。
 
-完整逐题回答与标签见 `eval_v1.csv`、`eval_v2.csv`、`eval_v3.csv`、`eval_v5.csv`（v4 只做热线针对性回归，日志 354–355，未导出 CSV）；
+完整逐题回答与标签见 `test_record/eval_v1.csv`、`test_record/eval_v2.csv`、`test_record/eval_v3.csv`、`test_record/eval_v5.csv`（v4 只做热线针对性回归，日志 354–355，未导出 CSV）；
 参考答案见 `参考答案.md`。
 
 ---
@@ -253,15 +258,37 @@ X 专题引用改用「拓展资料里这样说：『……』（X01 专题）�
 ### 运行
 - **本地**：双击 `index.html`（需联网调用课程代理）。`file://` 兼容已验证：全部用普通 `<script>`，无 ES module、无本地 `fetch`。
 - **导引页**：打开后第一屏就是导引页，两个按钮分别进入对话与系列预览；顶栏可随时切回。
-- **若浏览器报 `Failed to fetch`**：双击 `serve.cmd`（或在项目目录运行 `python -m http.server 8080`），
-  再访问 `http://localhost:8080`。部分浏览器/安全软件会拦本地文件的跨域请求，换 localhost 即可。
-  页面也会在出错时给出这个提示，并自动重试一次。
+- **本地运行（推荐）**：`node server/dev-server.js` → 打开 `http://127.0.0.1:8787`。
+  它一个进程同时做静态托管和后端接口，不会再有 `Failed to fetch` 或跨域问题。
+- **若用 `python -m http.server`**：也要同时把 `server/dev-server.js` 跑在 8787，
+  否则页面能打开但对话会提示「后端未配置」。
 - **学习中心直达**：`index.html?view=learn`。
-- **测试台**：点顶栏「···」→ 输入密钥 `EngAgent` →「全部运行」→ 逐题打标签 →看综合数值评分与标签维度评分 →
+- **测试台**：点顶栏「···」→ 输入**访问口令** →「全部运行」→ 逐题打标签 →看综合数值评分与标签维度评分 →
   「复制建议规则片段」粘回 `agent.js` 迭代提示词 →「导出本页结果 CSV」。
   想用真实提问评估：先在对话页聊几句，回测试台点「载入历史问答」，勾选并补参考答案要点后「加入测试集」。
-  也可直接双击 `eval.html`（但公共页面不放直链）。
-- **前端密钥**：无。`config.js` 里只有课程项目码 `P3HGHC` 和公开服务器地址。
+- **前端密钥**：无。`config.js` 只有自己的代理地址与版本参数；课程项目码和测试台口令都在
+  `server/` 的环境变量里，前端与浏览器都看不到。
+
+### 后端代理（安全改造）
+
+原来前端直连课程代理，`project` 码必须写在 `config.js`，测试台口令也只是前端字符串比较。
+现在加了一层自己的代理（`server/`），把两样东西都搬到服务端：
+
+| | 改造前 | 改造后 |
+|---|---|---|
+| 课程项目码 | `config.js` 明文，抓包可见 | 只在 Worker 环境变量 `PROJECT_CODE`，浏览器看不到 |
+| 测试台口令 | `app.js` 里明文比较，源码可搜 | 只在 Worker 环境变量 `ACCESS_CODE`，前端提交后换 12 小时 HMAC 令牌 |
+| 测试台入口 | 改地址即可打开，口令写在源码里 | 没有后端签发的令牌就只有闸门；`/api/label` 也要令牌 |
+| 请求路径 | 浏览器 → 课程代理 | 浏览器 → 自己的 Worker → 课程代理 |
+
+> 题库（`tests.js`）目前仍随站点公开，因为「先写参考答案、再跑测试」本身就是评分证据。
+> 如果以后不想公开答案：把 `tests.js` 移出仓库即可——`eval.html` 会自动改从 `/api/tests` 取题（需令牌）。
+
+接口与部署步骤见 `server/README.md`：`/api/health`、`/api/auth`、`/api/chat`、`/api/label`、`/api/tests`。
+本地一条命令：`node server/dev-server.js`（静态 + 接口同源，零依赖）。
+
+**防不住的**：拿到口令的人自己用；用 curl 伪造 Origin 直接打 `/api/chat`。
+这两点靠课程代理侧「每天 200 次 / 60 万 token」的硬上限兜底，必要时可再加 Turnstile 或按 IP 限流。
 
 ### 文件说明
 | 文件 | 作用 |
@@ -269,11 +296,13 @@ X 专题引用改用「拓展资料里这样说：『……』（X01 专题）�
 | `index.html` / `style.css` / `app.js` | 导引页随机轮播、对话页常驻历史栏、学习中心、猜你想问、进度记忆 |
 | `knowledge.js` | 15 张知识卡（10 张周卡 + 5 张拓展卡），共 87 个概念 + 深挖技能 + 检索索引 + 求助热线清单（界面与提示词共用同一份数据） |
 | `agent.js` | 人设 `AGENT_MD`、固定生效的追加规则 `EXTRA_RULES`、`buildSystem()` |
-| `config.js` | 运行配置：课程项目码 `P3HGHC`、代理地址、`VERSION = 'v6'`、检索开关、温度与 token 上限 |
-| `chat.js` | 代理调用、标签上报、安全渲染；剥离 `<ds_safety>` 标注 |
-| `eval.html` / `tests.js` | 测试台与 10+5 题（含标签）、历史问答导入、标签数值评分与优化建议 |
+| `config.js` | 运行配置：`API_BASE`（自己的代理地址）、`VERSION = 'v6'`、检索开关、温度与 token 上限。**不含项目码** |
+| `chat.js` | 调用自有代理（`/api/chat`、`/api/auth`、`/api/tests`）、标签上报、安全渲染；剥离 `<ds_safety>` 标注 |
+| `eval.html` / `tests.js` | 测试台与 10+5 题（含标签）、历史问答导入、标签数值评分与优化建议；入口需后端令牌 |
+| `server/` | 后端代理：`worker.js`（Cloudflare Workers）、`dev-server.js`（本地一体机）、`build-tests.js`、`wrangler.toml`；详见 `server/README.md` |
+| `.gitignore` | 排除 `.dev.vars`、`server/tests.json`、`node_modules/`、`.workbuddy/` 等 |
 | `参考答案.md` / `核实台账.md` | 先写答案的证据、逐卡核实证据 |
-| `eval_v1.csv` / `eval_v2.csv` / `eval_v3.csv` / `eval_v5.csv` | 四轮原始回答与标签（v4 仅做热线针对性回归，未导出） |
+| `test_record/` | 测试记录归档：`eval_v1.csv` / `eval_v2.csv` / `eval_v3.csv` / `eval_v5.csv`，四轮原始回答与标签（v4 仅做热线针对性回归，未导出） |
 | `assets/` | 备用课程图示（从北师大课件提取：选择性注意 / ROC 曲线 / 眼动研究；当前界面未引用，留作替换素材） |
 | `fig/` | 界面截图 |
 | `labs/sdt-lab.html` | SDT 探测实验室单文件版（325 KB，离线可跑） |

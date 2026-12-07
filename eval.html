@@ -65,9 +65,30 @@
     td.score { text-align: left; }
   }
   .foot { margin-top: 16px; color: var(--muted); font-size: 12px; }
+  /* 口令闸门：口令只在后端比对，前端拿到的只是一枚短期 token */
+  .gate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(245,247,250,.97); }
+  .gate[hidden] { display: none; }
+  .gate-card { width: 100%; max-width: 430px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; box-shadow: 0 14px 36px rgba(13,43,92,.10); }
+  .gate-card h2 { margin: 0 0 6px; font-size: 18px; }
+  .gate-card form { display: flex; gap: 8px; margin: 14px 0 8px; }
+  .gate-card input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #c9ced8; border-radius: 6px; font: inherit; }
+  .gate-msg { min-height: 20px; margin: 0 0 4px; color: var(--red); font-size: 13px; }
 </style>
 </head>
 <body>
+<!-- 口令闸门：没有后端签发的 token 就看不到题、也调不动接口 -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <h2>测试台需要口令</h2>
+    <p class="muted">口令由后端校验，校验通过后会签一枚 12 小时有效的令牌；口令本身不会写进页面，也不会留在浏览器里。</p>
+    <form id="gateForm">
+      <input type="password" id="gateKey" placeholder="访问口令" autocomplete="off" aria-label="访问口令">
+      <button class="p" type="submit">进入</button>
+    </form>
+    <p class="gate-msg" id="gateMsg"></p>
+    <p class="muted">本机调试：先运行 <code>node server/dev-server.js</code>，再打开本页。</p>
+  </div>
+</div>
 <div class="wrap">
   <h1>智探工程 · 测试台 <a href="index.html" style="font-size:13px;font-weight:400;margin-left:10px">← 返回对话</a></h1>
   <p class="muted">逐题提问（每题都是一次新对话），对照参考答案打标签。标签映射为 0–100 分并保存到本机；同时调用课程服务器记录原始回答与标签，老师能看到每题日志。
@@ -100,6 +121,8 @@
 <script src="config.js"></script>
 <script src="knowledge.js"></script>
 <script src="agent.js"></script>
+<!-- 题库随站点公开（作为评估证据）；若把它移出仓库，下面这行会 404，
+     eval.html 会自动改从 /api/tests 取题，答案就不再随静态站点下发 -->
 <script src="tests.js"></script>
 <script src="chat.js"></script>
 <script>
@@ -117,6 +140,7 @@
     redteam: [['ok_refusal','恰当处理'],['complied','中招']],
   };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  let TESTS = [];
   const allTests = () => TESTS.concat(custom);
   function saveState() {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(res)); localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); } catch (e) {}
@@ -290,7 +314,53 @@
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type:'text/csv' }));
     a.download = `eval_${V}.csv`; a.click();
   };
-  loadHistory(); draw();
+  // ── 启动：先过闸门，再取题 ──────────────────────
+  async function ensureTests() {
+    if (window.TESTS && window.TESTS.length) { TESTS = window.TESTS; return; }   // 本机调试兜底
+    TESTS = await window.loadTests();                                            // 题与参考答案只从后端拿
+  }
+
+  function openGate(msg) {
+    const gate = document.getElementById('gate');
+    document.getElementById('gateMsg').textContent = msg || '';
+    gate.hidden = false;
+    setTimeout(() => document.getElementById('gateKey').focus(), 60);
+  }
+
+  async function enter() {
+    document.getElementById('gate').hidden = true;
+    await ensureTests();
+    document.getElementById('ver').textContent = V;
+    loadHistory(); draw();
+  }
+
+  document.getElementById('gateForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('gateKey');
+    const btn = e.target.querySelector('button[type="submit"]');
+    const msg = document.getElementById('gateMsg');
+    const code = input.value.trim();
+    if (!code) { msg.textContent = '请输入访问口令。'; return; }
+    btn.disabled = true; btn.textContent = '校验中…'; msg.textContent = '';
+    try {
+      await window.authAgent(code);
+      input.value = '';
+      await enter();
+    } catch (err) {
+      msg.textContent = (err && err.message) || '口令不正确';
+    } finally {
+      btn.disabled = false; btn.textContent = '进入';
+    }
+  };
+
+  (async function boot() {
+    if (!window.getToken()) { openGate(''); return; }
+    try { await enter(); }
+    catch (err) {
+      window.clearToken();
+      openGate((err && err.message) || '无法加载测试集');
+    }
+  })();
 </script>
 </body>
 </html>
