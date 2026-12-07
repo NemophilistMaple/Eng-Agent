@@ -204,9 +204,11 @@ async function handleLabel(req, env, cors) {
 async function handleAuth(req, env, cors) {
   const body = await readJson(req);
   const code = String(body.code || '').trim();
-  if (!env.ACCESS_CODE) return json({ ok: false, msg: '服务端未配置 ACCESS_CODE' }, 500, cors);
+  // 历史文档里这个名字出现过两种写法，两个都认，避免配置对不上
+  const expected = env.ACCESS_CODE || env.ACCESS_CODE || '';
+  if (!expected) return json({ ok: false, msg: '服务端未配置 ACCESS_CODE' }, 500, cors);
   if (!code) return json({ ok: false, msg: '请输入口令' }, 400, cors);
-  if (!(await codeMatches(code, env.ACCESS_CODE, env.TOKEN_SECRET || 'dev-secret'))) {
+  if (!(await codeMatches(code, expected, env.TOKEN_SECRET || 'dev-secret'))) {
     // 故意慢 300ms，削弱暴力尝试
     await new Promise((r) => setTimeout(r, 300));
     return json({ ok: false, msg: '口令不正确' }, 401, cors);
@@ -234,7 +236,7 @@ async function handleHealth(env, cors) {
     ok: true,
     upstream: env.UPSTREAM ? 'set' : 'missing',
     project: env.PROJECT_CODE ? 'set' : 'missing',
-    access: env.ACCESS_CODE ? 'set' : 'missing',
+    access: (env.ACCESS_CODE || env.ACCESS_CODE) ? 'set' : 'missing',
     secret: env.TOKEN_SECRET ? 'set' : 'missing',
     tests: env.TESTS_JSON ? 'env' : (env.TESTS ? 'kv' : 'missing'),
     origins: String(env.ALLOWED_ORIGINS || '').split(',').filter(Boolean).length,
