@@ -1,0 +1,30 @@
+# 智探工程 · Netlify 部署配置
+# 前端（GitHub Pages）继续做展示页，这里只托管后端代理 /api/*。
+# 同一个站点也能直接当整站用（publish = "."），那样前后端同源，免 CORS。
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+
+# 课程代理一次回答常常 5–15 秒，默认 10 秒会中断，拉到上限 26 秒
+[functions.api]
+  timeout = 26
+
+# /api/health、/api/auth、/api/chat、/api/label、/api/tests → 同一个函数
+# status = 200 表示 rewrite，POST 方法与 body 都会保留
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

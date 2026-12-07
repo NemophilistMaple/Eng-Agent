@@ -51,7 +51,10 @@ TESTS_JSON=tests.json
 启动后终端会打印每项是否就绪（只显示「已配置」，不打印值）。
 所以本地以后不需要再开 `python -m http.server`，也没有跨域问题。
 
-## 4. 部署到 Cloudflare Workers
+## 4. 部署到 Cloudflare Workers（备用）
+
+> ⚠ **国内网络注意**：`*.workers.dev` 已被 DNS 污染（实测解析到 Facebook 的 IP，直连与代理均不可达）。
+> Worker 本身部署成功也打不开，所以**正式部署请用第 4.5 节的 Netlify**，本节仅在你挂了代理、或以后有自定义域名时使用。
 
 ### 方式 A：控制台粘贴（最快）
 
@@ -88,6 +91,48 @@ var PROD_API = 'https://eng-agent-proxy.你的子域.workers.dev';
 ```
 
 本地（`localhost` / `127.0.0.1` / 双击文件）会自动走 `dev-server`，不需要改这里。
+
+## 4.5 部署到 Netlify（推荐，国内可访问）
+
+代码已经在仓库里备好，不用改 `worker.js`：
+
+| 文件 | 作用 |
+|---|---|
+| `netlify/functions/api.mjs` | 适配层，把 `/api/*` 的 Request 原样转给 `server/worker.js` |
+| `netlify.toml` | 发布目录、函数目录、26 秒超时、`/api/*` 重写、`no-store` |
+
+### 步骤
+
+1. 打开 https://app.netlify.com → **Sign up / Log in with GitHub**（只授权读仓库即可）；
+2. **Add new site → Import an existing project → GitHub** → 选 `NemophilistMaple/Eng-Agent`；
+3. 构建设置会被 `netlify.toml` 接管，直接 **Deploy**（不需要填 build command）；
+4. 部署完成后，Site configuration → **Environment variables** → Add a variable，加这四个（Scope 选 Functions）：
+
+| 名称 | 值 | 备注 |
+|---|---|---|
+| `UPSTREAM` | `https://attention-lab-production.up.railway.app` | 课程代理根地址 |
+| `PROJECT_CODE` | 你的 6 位项目码 | 只能是这个值，前端已不含它 |
+| `ACCESS_CODE` | 你自己定的新口令 | 别再沿用旧的 `EngAgent` |
+| `TOKEN_SECRET` | 随机 48 位以上 | `openssl rand -hex 24` 或随便敲一串 |
+
+可选：`ALLOWED_ORIGINS` 填 `https://nemophilistmaple.github.io,https://<你的站点>.netlify.app`（逗号分隔，只允许这两个来源调接口）。
+
+5. **Deploys → Trigger deploy → Clear cache and deploy site**（环境变量在下次部署才对函数生效）；
+6. 访问 `https://<你的站点>.netlify.app/api/health`，应返回
+   `{"ok":true,"upstream":"set","project":"set","access":"set","secret":"set",...}`；
+7. 把站点名改成好记的：Site configuration → **Change site name**，例如 `eng-agent-psy`；
+8. 回填 `config.js` 的 `PROD_API = 'https://eng-agent-psy.netlify.app'` 并推送。
+
+### 两个入口都能用
+
+- 打开 `https://eng-agent-psy.netlify.app`：前后端同源，`config.js` 检测到 `netlify.app` 会自动把 `API_BASE` 留空，**不需要 CORS**；
+- 打开 `https://nemophilistmaple.github.io/Eng-Agent/`：走 `PROD_API` 跨域调用，需要 `ALLOWED_ORIGINS` 里有这个来源。
+
+### 注意
+
+- 免费额度：函数 125k 次调用/月、300 分钟运行时长/月，本项目用量远低于上限；
+- 免费站点同步函数上限 26 秒（已在 `netlify.toml` 写死），课程代理一次回答通常 5–15 秒，够用；
+- `TESTS_JSON` 不用配：前端 `eval.html` 优先读仓库里的 `tests.js`，只有它缺失时才走 `/api/tests`。
 
 ## 5. 接口
 
