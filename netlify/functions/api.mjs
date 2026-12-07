@@ -6,7 +6,7 @@
  *   Netlify Functions v2 原生支持 Web 标准的 Request / Response，
  *   所以这里不重写业务逻辑，只把请求转给 server/worker.js 的 fetch()。
  *
- * 路由：netlify.toml 把 /api/* 重写到本函数，本层再把路径还原成 /api/*，
+ * 路由：函数用 config.path 直接挂在 /api/*，本层再把路径还原成 /api/*，
  *       因此 worker.js 里的路由判断不用改，前端也不用改。
  */
 
@@ -29,7 +29,8 @@ function pickEnv() {
   const env = {};
   for (const k of ENV_KEYS) {
     const v = process.env[k];
-    if (v !== undefined && v !== '') env[k] = v;
+    // 空字符串与纯空白都视为未配置
+    if (v !== undefined && String(v).trim() !== '') env[k] = String(v).trim();
   }
   return env;
 }
