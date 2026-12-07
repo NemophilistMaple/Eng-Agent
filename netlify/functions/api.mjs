@@ -47,11 +47,17 @@ function restorePath(request) {
 function probe() {
   const re = /ACCESS|CODE|PASS|SECRET|UPSTREAM|TOKEN/i;
   const names = Object.keys(process.env).filter((k) => re.test(k)).sort();
-  const rows = names.map((k) => ({ name: k, len: String(process.env[k] || '').length }));
-  const wanted = ['ACCESS_CODE', 'ACCESS_CODE', 'TOKEN_SECRET', 'PROJECT_CODE', 'UPSTREAM'];
-  const missing = wanted.filter((k) => process.env[k] === undefined);
-  const empty = wanted.filter((k) => process.env[k] !== undefined && String(process.env[k]).trim() === '');
-  return { rows, missing, empty };
+  const rows = names.map((k) => ({
+    name: k,
+    len: String(process.env[k] || '').length,
+    nameLen: k.length,
+    codepoints: Array.from(k).map((c) => {
+      const cp = c.codePointAt(0);
+      return cp > 126 || cp < 32 ? cp : c;
+    }),
+    direct: process.env[k] === undefined ? 'undefined' : 'ok',
+  }));
+  return { rows, hasAsciiKey: 'ACCESS_CODE' in process.env };
 }
 
 export default async function handler(request) {
