@@ -1,0 +1,9 @@
+{
+  "name": "eng-agent-site",
+  "private": true,
+  "type": "module",
+  "description": "智探工程 · 静态前端 + Netlify Functions 后端",
+  "engines": {
+    "node": ">=20"
+  }
+}
