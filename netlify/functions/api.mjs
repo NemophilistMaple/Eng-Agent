@@ -43,7 +43,24 @@ function restorePath(request) {
   return new Request(new URL(path + url.search, url.origin), request);
 }
 
+// 临时诊断：?probe=1 时返回相关环境变量的“名字 + 值长度”，不返回值本身
+function probe() {
+  const re = /ACCESS|CODE|PASS|SECRET|UPSTREAM|TOKEN/i;
+  const names = Object.keys(process.env).filter((k) => re.test(k)).sort();
+  const rows = names.map((k) => ({ name: k, len: String(process.env[k] || '').length }));
+  const wanted = ['ACCESS_CODE', 'ACCESS_CODE', 'TOKEN_SECRET', 'PROJECT_CODE', 'UPSTREAM'];
+  const missing = wanted.filter((k) => process.env[k] === undefined);
+  const empty = wanted.filter((k) => process.env[k] !== undefined && String(process.env[k]).trim() === '');
+  return { rows, missing, empty };
+}
+
 export default async function handler(request) {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/health' && url.searchParams.get('probe') === '1') {
+    return new Response(JSON.stringify(probe(), null, 2), {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
   return worker.fetch(restorePath(request), pickEnv());
 }
 
