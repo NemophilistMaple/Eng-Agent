@@ -5,7 +5,7 @@
 (function () {
   // 后端部署在 Netlify（Cloudflare workers.dev 在国内被 DNS 污染，不可用）。
   // 部署完成后把这里换成你的站点地址，例如 https://eng-agent.netlify.app
-  var PROD_API = 'https://REPLACE-ME.netlify.app';
+  var PROD_API = 'https://eng-agent.netlify.app';
 
   var host = location.hostname;
   var isFile = location.protocol === 'file:';
