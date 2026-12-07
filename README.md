@@ -1,6 +1,7 @@
+**公开链接（GitHub Pages）**：https://nemophilistmaple.github.io/Eng-Agent
+
 # 作业三：智探工程 · 工程心理学学习智能体
 
-> **公开链接（GitHub Pages）**：https://nemophilistmaple.github.io/Eng-Agent
 > 前端不含任何密钥，也不含课程项目码——项目码与测试台口令只存在于后端（Netlify Functions）的环境变量里，浏览器抓包也看不到。
 
 一句话定位：**帮心理学本科生把「实验心理学 → 工程心理学」这条路径走通，并能把课程机制迁移到日常产品设计的优化建议上。**
