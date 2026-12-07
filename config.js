@@ -8,16 +8,16 @@
   var PROD_API = 'https://eng-agent.netlify.app';
 
   var host = location.hostname;
-  var isFile = location.protocol === 'file:';
-  var isLocal = isFile || host === 'localhost' || host === '127.0.0.1';
+  var isLocalServer = location.protocol !== 'file:' && (host === 'localhost' || host === '127.0.0.1');
   // Netlify 同时托管前端与函数，属于同源，不需要跨域地址
   var isNetlify = /(^|\.)netlify\.app$/i.test(host);
 
   window.CONFIG = {
-    // 本地：由 server/dev-server.js 同源提供接口，留空即可；双击打开文件时指向本地 8787
-    // Netlify：前后端同源，留空
-    // GitHub Pages：走 Netlify 上的后端，前端不再直连课程代理，也就看不到项目码
-    API_BASE: isFile ? 'http://127.0.0.1:8787' : ((isLocal || isNetlify) ? '' : PROD_API),
+    // 双击 index.html（file://）→ 直接走线上后端，不需要先启动本地服务，clone 下来就能对话
+    // 本机 localhost:8787 → 由 server/dev-server.js 同源提供接口，留空
+    // Netlify → 前后端同源，留空
+    // GitHub Pages → 走 Netlify 上的后端，前端不再直连课程代理，也就看不到项目码
+    API_BASE: (isLocalServer || isNetlify) ? '' : PROD_API,
     NAME: '智探工程',
     VERSION: 'v6',          // 最终版：提示词 / 知识卡 / 交互一起定稿；日志与 CSV 按版本分开
     USE_RETRIEVAL: true,    // true 按问题只拼相关卡（加分项）；false 拼全部卡
