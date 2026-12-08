@@ -28,6 +28,9 @@
   td:nth-child(6) { width: 88px; }
   td:nth-child(7) { min-width: 260px; }
   td.score { text-align: center; }
+  /* 回答里的整行公式（renderReply 生成的 .fm）：衬线 + 独立成行，方便逐条核对 */
+  .fm { display: block; margin: 6px 0; font-family: "Times New Roman", "SimSun", serif; font-size: 14px; color: #1f2a3a; white-space: nowrap; overflow-x: auto; }
+  .fm i { font-style: italic; }
   /* 分数列：可手改的数字框 + 来源标记（默认取标签参考分，改了就成了自定义分） */
   .sc-input { width: 60px; padding: 4px 4px 4px 8px; border: 1px solid #c9ced8; border-radius: 6px;
     font: inherit; font-size: 17px; font-weight: 700; color: var(--navy); text-align: center; background: #fff; }
