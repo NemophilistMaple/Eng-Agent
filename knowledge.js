@@ -65,8 +65,8 @@ window.KNOWLEDGE_CARDS = [
     subtitle: '看见之后，怎么判断',
     concepts: [
       { t: '四种结果', d: '击中（有信号报有）、漏报（有信号报无）、虚报（无信号报有）、正确拒斥（无信号报无）。', e: '找真爱：对方是对的人而你抓住了 = 击中；把过客当真爱 = 虚报。', s: 'W3 课件 PDF P115（混淆矩阵）；P120–P130（找真爱类比）', shot: 'assets/src/w03/p115.png', pg: 'P115' },
-      { t: '敏感性 d′', d: 'd′ = z(击中率) − z(虚报率)，衡量区分信号与噪声的能力，与判断标准无关。', e: '视力好的人 d′ 高；但他是否愿意说「看见了」是另一回事。', s: 'W3 课件 PDF P118–P124；教材 Ch.3 §3.2.3', shot: 'assets/src/w03/p121.png', pg: 'P121' },
-      { t: '判断标准 c 与 β', d: 'c = −½[z(H)+z(FA)]，c > 0 偏保守；β 是判断点上信号分布与噪声分布的高度之比。', e: '宁可错杀不可放过 → 标准宽松；宁可漏报不可冤枉 → 标准严格。', s: 'W3 课件 PDF P125–P129；教材 Ch.3 §3.2.2', shot: 'assets/src/w03/p128.png', pg: 'P128' },
+      { t: '敏感性 d′', d: 'd′ = z(击中率) − z(虚报率)，衡量区分信号与噪声的能力，与判断标准无关。', e: '视力好的人 d′ 高；但他是否愿意说「看见了」是另一回事。', s: 'W3 课件 PDF P118–P124；教材 Ch.3 §3.2.3', shot: 'assets/src/w03/p121.png', pg: 'P121' , math: { rows: ['<i>d</i>′ = <i>z</i>(击中率) − <i>z</i>(虚报率)'], note: 'z(·) 是标准正态的 z 分数。d′ 衡量区分信号与噪声的能力，与判断标准无关：d′ = 0 完全分不清，d′ ≥ 3 接近完美。' } },
+      { t: '判断标准 c 与 β', d: 'c = −½[z(H)+z(FA)]，c > 0 偏保守；β 是判断点上信号分布与噪声分布的高度之比。', e: '宁可错杀不可放过 → 标准宽松；宁可漏报不可冤枉 → 标准严格。', s: 'W3 课件 PDF P125–P129；教材 Ch.3 §3.2.2', shot: 'assets/src/w03/p128.png', pg: 'P128' , math: { rows: ['<i>β</i> = <span class="frac"><span class="frac__num"><i>O</i>(Hit)</span><span class="frac__den"><i>O</i>(FA)</span></span>', '<i>c</i> = −<span class="frac"><span class="frac__num"><i>z</i>(H) + <i>z</i>(FA)</span><span class="frac__den">2</span></span>', '<i>β</i> = exp(−<i>c</i> · <i>d</i>′)'], note: 'β = 1 中性标准，β > 1 偏严格，β < 1 偏宽松；c = 0 是中点，c > 0 偏严格，c < 0 偏宽松。第三式只在等方差正态假设下成立。现代研究更常用 c：它与 d′ 无关，解释更直观。' } },
       { t: 'ROC 曲线', d: '以虚报率为横轴、击中率为纵轴，描绘同一敏感性下不同判断标准的权衡。', e: '曲线越靠左上角，d′ 越高；沿曲线移动只改变标准。', s: 'W3 课件 PDF P135–P141；教材 Ch.3 §3.3', shot: 'assets/src/w03/p136.png', pg: 'P136' },
       { t: '最优标准', d: '最优 β 由信号先验概率与四种结果的收益/代价共同决定；信号越少见，最优标准越保守。', e: '机场安检危险品极少见，过度紧张会带来大量虚报。', s: 'W3 课件 PDF P129–P132；教材 Ch.3 §3.2.2.1–3.2.2.2', shot: 'assets/src/w03/p129.png', pg: 'P129' },
     ],
@@ -92,7 +92,7 @@ window.KNOWLEDGE_CARDS = [
     title: '选择性注意',
     subtitle: '看哪里，看不见什么',
     concepts: [
-      { t: 'SEEV 模型', d: 'P(AOI) = s·S − ef·EF + ex·EX + v·V：显著性、努力、期望、价值加权决定注视分配。', e: '导航 HUD 降低眼动努力（EF），视线占比就上升。', s: 'W5 课件 PDF P34、P41–P45；教材 Ch.4 §4.2.1', shot: 'assets/src/w05/p34.png', pg: 'P34' },
+      { t: 'SEEV 模型', d: 'P(AOI) = s·S − ef·EF + ex·EX + v·V：显著性、努力、期望、价值加权决定注视分配。', e: '导航 HUD 降低眼动努力（EF），视线占比就上升。', s: 'W5 课件 PDF P34、P41–P45；教材 Ch.4 §4.2.1', shot: 'assets/src/w05/p34.png', pg: 'P34' , math: { rows: ['<i>P</i>(AOI) = <i>s</i>·<i>S</i> − <i>ef</i>·<i>EF</i> + <i>ex</i>·<i>EX</i> + <i>v</i>·<i>V</i>'], note: 'S 显著性、EF 努力、EX 期望、V 价值，四项加权相加；小写的 s、ef、ex、v 是各自的权重。' } },
       { t: '四类注意', d: '选择性、集中、分配、持续注意；本周主角是「选择」——它决定哪些信息进入后续加工。', e: '开车时选择看后视镜，还是看导航，是选择性注意。', s: 'W5 课件 PDF P15–P17', shot: 'assets/src/w05/p15.png', pg: 'P15' },
       { t: '眼动与中央凹', d: '眼睛约每秒 3 次注视，中央凹只有约 2°；外周看得到「有东西」，看不清「是什么」。', e: '必须把中央凹移过去才看得清，所以「看哪里」是瓶颈。', s: 'W5 课件 PDF P25–P26', shot: 'assets/src/w05/p25.png', pg: 'P25' },
       { t: '变化盲', d: '场景发生变化却没察觉；闪烁范式用空白屏掩蔽变化产生的瞬变信号，让眼睛失去线索。', e: '问路的人换了一个，约一半路人没有发现。', s: 'W5 课件 PDF P60–P64；教材 Ch.4 §4.2.2.1', shot: 'assets/src/w05/p60.png', pg: 'P60' },
@@ -107,7 +107,7 @@ window.KNOWLEDGE_CARDS = [
     title: '搜索与并行加工',
     subtitle: '找得到吗？该放在一起吗？',
     concepts: [
-      { t: '序列自我终止搜索 SSTS', d: 'RT = a + bN：无顺序地逐项检查，找到即停；项目数越多越慢。', e: '在一堆图标里逐个找红色 O，数量翻倍时间也翻倍。', s: 'W6 课件 PDF P91；教材 Ch.4 §4.2.3.1', shot: 'assets/src/w06/p91.png', pg: 'P91' },
+      { t: '序列自我终止搜索 SSTS', d: 'RT = a + bN：无顺序地逐项检查，找到即停；项目数越多越慢。', e: '在一堆图标里逐个找红色 O，数量翻倍时间也翻倍。', s: 'W6 课件 PDF P91；教材 Ch.4 §4.2.3.1', shot: 'assets/src/w06/p91.png', pg: 'P91' , math: { rows: ['<i>ST</i> = <i>a</i> + <i>bN</i>', '<i>ST</i> = <i>a</i> + <span class="frac"><span class="frac__num"><i>bN</i></span><span class="frac__den">2</span></span>'], note: '第一式：无目标时必须查完全部；第二式：有目标时平均查到一半就停。a 是不随项目数变化的基础时间，b 是每项检查耗时，N 是项目数。' } },
       { t: '特征整合论 FIT', d: 'Treisman 提出两阶段：前注意平行登记特征图，再由注意把特征绑定成物体。', e: '找蓝色字母「跳」出来（特征搜索），找绿色 T 则要一个个看（联合搜索）。', s: 'W6 课件 PDF P94–P96；教材 Ch.4 §4.3.1', shot: 'assets/src/w06/p96.png', pg: 'P96' },
       { t: '引导搜索与低流行率', d: '知识为搜索排优先级；目标越罕见越容易漏。Wolfe 等 (2005)：出现率 50% 漏报约 7%，1% 约 30%。', e: '安检员越少见危险品，越容易漏掉它。', s: 'W6 课件 PDF P98、P101；教材 Ch.4 §4.2.3.3', shot: 'assets/src/w06/p98.png', pg: 'P98' },
       { t: '多资源理论 MRT', d: '注意不是单一资源池，而是按阶段、通道、代码等维度分立的多个资源池。', e: '边开车边做空间型通话伤害更大，因为都占用视觉空间资源。', s: 'W6 课件 PDF P127–P128；教材 Ch.4 §4.3', shot: 'assets/src/w06/p127.png', pg: 'P127' },
@@ -190,10 +190,10 @@ window.KNOWLEDGE_CARDS = [
     subtitle: '大模型为什么会「看重点」',
     concepts: [
       { t: 'Transformer 架构', d: 'Vaswani 等 (2017) 提出的序列转换架构，完全基于注意力机制，摒弃循环与卷积；编码器与解码器各由 6 个相同层堆叠。', e: '传统 RNN 逐词读，Transformer 一眼看全句，可并行训练。', s: 'Vaswani et al. (2017), Attention Is All You Need, NeurIPS, PDF P1、P3' },
-      { t: '缩放点积注意力', d: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)·V；除以 √dₖ 是为避免 dₖ 较大时点积过大，把 softmax 推入梯度极小区。', e: '像在一段话里给每个词打「相关度分数」，再按分数加权取信息。', s: 'Vaswani et al. (2017), §3.2.1, PDF P4' },
+      { t: '缩放点积注意力', d: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)·V；除以 √dₖ 是为避免 dₖ 较大时点积过大，把 softmax 推入梯度极小区。', e: '像在一段话里给每个词打「相关度分数」，再按分数加权取信息。', s: 'Vaswani et al. (2017), §3.2.1, PDF P4' , math: { rows: ['<i>Attention</i>(<i>Q</i>, <i>K</i>, <i>V</i>) = softmax(<span class="frac frac--tight"><span class="frac__num"><i>QK</i><sup>T</sup></span><span class="frac__den">√<i>d</i><sub>k</sub></span></span>)·<i>V</i>'], note: '除以 √dₖ 是避免 dₖ 较大时点积过大、把 softmax 推进梯度极小的区域；Q、K、V 分别是查询、键、值矩阵。' } },
       { t: '多头注意力', d: '把 Q/K/V 线性投影 h 次后并行做注意力再拼接；论文取 h = 8，每头 dₖ = dᵥ = 64，让模型在不同表示子空间同时关注不同位置。', e: '一个头盯语法，一个头盯指代，一个头盯位置。', s: 'Vaswani et al. (2017), §3.2.2, PDF P5' },
       { t: '自注意力与掩码', d: '编码器自注意力的 Q/K/V 都来自上一层输出，每个位置可关注所有位置；解码器用掩码把未来位置的连接置为 −∞，保持自回归性质。', e: '翻译时译到第 3 个词，不能偷看第 4 个词的答案。', s: 'Vaswani et al. (2017), §3.2.3, PDF P5' },
-      { t: '位置编码', d: '因无循环与卷积，需注入顺序信息；论文用不同频率的正弦余弦 PE(pos,2i)=sin(pos/10000^(2i/d_model))，使固定偏移可表示为线性函数。', e: '给每个词盖一个「第几名」的戳，模型才知道语序。', s: 'Vaswani et al. (2017), §3.5, PDF P6' },
+      { t: '位置编码', d: '因无循环与卷积，需注入顺序信息；论文用不同频率的正弦余弦 PE(pos,2i)=sin(pos/10000^(2i/d_model))，使固定偏移可表示为线性函数。', e: '给每个词盖一个「第几名」的戳，模型才知道语序。', s: 'Vaswani et al. (2017), §3.5, PDF P6' , math: { rows: ['<i>PE</i><sub>(pos, 2<i>i</i>)</sub> = sin(<span class="frac frac--tight"><span class="frac__num">pos</span><span class="frac__den">10000<sup class="suplg">2<i>i</i>/<i>d</i><span class="sb">model</span></sup></span></span>)'], note: '因模型没有循环与卷积，必须显式注入顺序信息；用不同频率的正弦、余弦给每个位置一个可线性组合的坐标，于是「往前挪 k 位」在表示上只是一个固定偏移。' } },
       { t: '与人类注意的区别', d: 'AI 的 attention 是加权求和的计算机制，不是人类选择性注意的心理学过程；课程 W05 的 SEEV 描述的是人眼注视分配，两者只是类比，不可等同。', e: '模型「关注」一个词不需要眼睛，也不受中央凹 2° 限制。', s: 'Vaswani et al. (2017), §3.2；对照 W5 课件 P25–P26' },
       { t: '效率与成绩', d: '自注意力每层复杂度 O(n²·d)、顺序操作 O(1)、最大路径 O(1)；WMT 2014 英德 28.4 BLEU、英法 41.8 BLEU，8 GPU 训练 3.5 天。', e: '2017 年用更短训练时间刷新了翻译质量。', s: 'Vaswani et al. (2017), 摘要与 §4 Table 1, PDF P1、P6' },
     ],
