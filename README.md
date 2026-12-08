@@ -317,11 +317,11 @@ X 专题引用改用「拓展资料里这样说：『……』（X01 专题）�
 ### 部署架构
 
 ```
-GitHub Pages (静态前端)  ──┐
-Netlify (同一份静态站)   ──┼─►  Netlify Functions  /api/*  ──►  课程代理 (Railway)
-                          │      · 注入 PROJECT_CODE
-本地 dev-server :8787   ──┘      · 校验口令、签发 12h HMAC 令牌
-                                 · 项目码 / 口令只在环境变量
+GitHub Pages (静态前端，唯一入口)  ──┐
+本地 dev-server :8787            ──┼─►  Netlify Functions  /api/*  ──►  课程代理 (Railway)
+file:// 双击 index.html          ──┘      · 注入 PROJECT_CODE
+                                          · 校验口令、签发 12h HMAC 令牌
+                                          · 项目码 / 口令只在环境变量
 ```
 
 | | 改造前 | 改造后 |
@@ -333,7 +333,10 @@ Netlify (同一份静态站)   ──┼─►  Netlify Functions  /api/*  ─�
 
 > 为什么不用 Cloudflare Workers：`*.workers.dev` 在国内被 DNS 污染，部署成功也打不开。
 > 同一份业务代码（`server/worker.js`）外挂一层 Web 标准适配（`netlify/functions/api.mjs`）挂到 Netlify，
-> 逻辑不分叉；Netlify 站点 `eng-agent.netlify.app` 同时托管前端与函数，可作 Pages 的同源备份。
+> 逻辑不分叉。**Netlify 在这里只承担后端** `/api/*`——免费额度用尽后生产部署被暂停，
+> 站点与函数仍在线（`/api/health` 正常返回 `upstream/project/access/secret` 四项 `set`），
+> 但静态副本停留在旧版本（缺 `assets/src/w09/*` 等后加的资源），因此**页面请一律访问 GitHub Pages**，
+> 不要把 `eng-agent.netlify.app` 当网页入口；额度恢复后在 Deploys 里 Clear cache and deploy 即可同步。
 >
 > 题库（`tests.js`）目前仍随站点公开，因为「先写参考答案、再跑测试」本身就是评分证据。
 > 若要收回：把 `tests.js` 移出仓库，`eval.html` 会自动改从 `/api/tests` 取题（需令牌）。
