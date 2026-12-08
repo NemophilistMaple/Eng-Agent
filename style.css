@@ -327,6 +327,34 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
 .path-step span { display:block; font-size:var(--fs-xs); color:var(--ink-400); margin-top:2px; }
 .path-step:not(:last-child)::after { content:"→"; position:absolute; right:-14px; top:50%; transform:translateY(-50%); color:var(--orange-300); font-size:var(--fs-lg); z-index:2; }
 
+/* ── 相关资源（学习中心底部）───────────────────── */
+.res-block { margin-top:var(--sp-4); padding:var(--sp-3); background:rgba(255,255,255,.75); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh-1); }
+.res-head h3 { margin:0 0 2px; font-size:var(--fs-xl); color:var(--ink-900); }
+.res-head p { margin:0 0 var(--sp-3); font-size:var(--fs-sm); color:var(--ink-500); }
+.res-group { margin-top:var(--sp-3); }
+.res-group:first-child { margin-top:0; }
+.res-group h4 { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; font-size:var(--fs-md); color:var(--ink-900); }
+.res-group h4 .dot { width:8px; height:8px; border-radius:50%; background:var(--orange-500); flex:0 0 8px; }
+.res-group[data-tone="sky"] h4 .dot { background:var(--sky-500); }
+.res-group[data-tone="mint"] h4 .dot { background:var(--mint-500); }
+.res-group[data-tone="lilac"] h4 .dot { background:var(--lilac-500); }
+.res-group h4 .tt { flex:0 0 auto; }
+.res-group h4 small { flex:0 1 auto; min-width:0; font-weight:400; font-size:var(--fs-xs); color:var(--ink-400); }
+.res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:10px; }
+.res-card { position:relative; display:flex; flex-direction:column; gap:3px; padding:11px 30px 11px 13px; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line); border-left:3px solid var(--orange-300); border-radius:var(--r-sm); box-shadow:var(--sh-1); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.res-group[data-tone="sky"] .res-card { border-left-color:var(--sky-300); }
+.res-group[data-tone="mint"] .res-card { border-left-color:var(--mint-500); }
+.res-group[data-tone="lilac"] .res-card { border-left-color:var(--lilac-500); }
+.res-card:hover { transform:translateY(-2px); box-shadow:var(--sh-2); border-color:var(--orange-100); }
+.res-card b { font-size:var(--fs-sm); color:var(--ink-900); }
+.res-card span { font-size:var(--fs-xs); color:var(--ink-500); line-height:1.6; }
+.res-card em { font-style:normal; font-size:11px; color:var(--ink-400); letter-spacing:.2px; }
+.res-card .go { position:absolute; top:10px; right:11px; font-size:var(--fs-sm); color:var(--orange-500); }
+.res-group[data-tone="sky"] .res-card .go { color:var(--sky-500); }
+.res-group[data-tone="mint"] .res-card .go { color:var(--mint-500); }
+.res-group[data-tone="lilac"] .res-card .go { color:var(--lilac-500); }
+.res-tip { margin:var(--sp-3) 0 0; padding:9px 12px; background:var(--cream); border-radius:var(--r-sm); font-size:var(--fs-xs); color:var(--ink-500); line-height:1.7; }
+
 /* ── 在线实验 ───────────────────────────────────── */
 .lab-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:14px; align-items:stretch; }
 .lab-card { background:#fff; border:1px solid var(--line); border-radius:var(--r-lg); padding:var(--sp-2); box-shadow:var(--sh-1); display:flex; flex-direction:column; }
@@ -431,3 +459,14 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
 .formula i, .formula-inline i { font-style:italic; }
 .formula sup, .formula-inline sup { font-size:.76em; vertical-align:.52em; line-height:0; }
 .formula sub, .formula-inline sub { font-size:.76em; vertical-align:-.28em; line-height:0; }
+
+/* 对话正文里的整行公式（renderReply 生成的 .fm）：v9 起提示词要求公式单独成行，
+   这里给它一条浅蓝色带 + 衬线大字，等号和减号不再和正文糊在一起。 */
+.fm { display:block; width:fit-content; max-width:100%; margin:9px 0; padding:7px 14px;
+  background:var(--sky-050); border-left:3px solid var(--sky-300); border-radius:var(--r-xs);
+  font-family:var(--font-math); font-size:16.5px; line-height:1.7; color:var(--ink-900);
+  white-space:nowrap; overflow-x:auto; }
+.fm + .fm { margin-top:6px; }
+.fm .frac { font-size:.94em; }
+.fm i { font-style:italic; }
+.msg.user .fm { background:rgba(255,255,255,.18); border-left-color:rgba(255,255,255,.55); color:#fff; }
