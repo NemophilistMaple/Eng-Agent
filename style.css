@@ -275,7 +275,9 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
 .search-result .hit-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; margin-top:10px; }
 .hit { text-align:left; border:1px solid var(--line); border-radius:var(--r-sm); padding:9px 11px; background:var(--cream); }
 .hit b { font-size:var(--fs-sm); color:var(--sky-700); }
-.hit span { display:block; font-size:var(--fs-xs); color:var(--ink-500); margin-top:2px; }
+.hit > span { display:block; font-size:var(--fs-xs); color:var(--ink-500); margin-top:2px; }
+/* 注意：这里必须是直接子元素选择器。写成 .hit span 会把公式里的每个 span（.frac 等）
+   一起改成 display:block，分数被拆成三行 —— 排查过一次。 */
 
 /* ── 关键词列表 + 详情弹层 ─────────────────────── */
 .kw-count { font-size:var(--fs-xs); color:var(--ink-400); margin-bottom:8px; }
@@ -398,3 +400,34 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
   #view-chat .inner { padding-left:10px; padding-right:10px; }
 }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+
+/* ── 数学公式排版（零依赖，纯 CSS；写法见技能 no-dep-math-typesetting）──────
+   约定：单字母变量斜体、函数名正体；除法一律真分数（不写 a / b）；
+   整条公式 nowrap 不断行；行内公式压小，避免把正文行距撑开。 */
+:root { --font-math:"Times New Roman","Cambria Math","Songti SC","SimSun","宋体",serif; }
+
+.formula { display:block; font-family:var(--font-math); line-height:1.55; margin:6px 0 8px; overflow-x:auto; padding-bottom:2px; }
+.formula__row { display:block; width:100%; min-width:max-content; white-space:nowrap; }
+.formula__row + .formula__row { margin-top:7px; }
+.formula-note { display:block; margin-top:7px; font-family:var(--font-sans); font-size:var(--fs-sm); color:var(--ink-500); line-height:1.75; }
+.modal-def .formula { font-size:17px; color:var(--ink-900); }
+
+.formula-inline { font-family:var(--font-math); white-space:nowrap; font-size:1.03em; }
+.formula-inline .frac { font-size:.84em; }
+
+.frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
+  margin:0 .3em; font-family:var(--font-math); font-size:.94em; line-height:1.16; text-align:center; }
+.frac__num { display:block; width:100%; padding:0 .34em .1em; border-bottom:1.4px solid currentColor; white-space:nowrap; }
+.frac__den { display:block; width:100%; padding:.1em .34em 0; white-space:nowrap; }
+.frac--xs { font-size:.8em; margin:0 .16em; }
+.frac--tight { margin:0 .14em; }   /* 被括号包住的分数，别撑出大空隙 */
+.frac--xs .frac__num { padding:0 .24em .06em; border-bottom-width:1px; }
+.frac--xs .frac__den { padding:.06em .24em 0; }
+
+/* 指数里的分数与下标：sup 里再嵌 sup 会小到看不清，改用行内 span 抬高 */
+.formula .suplg, .formula-inline .suplg { font-size:.86em; vertical-align:.42em; line-height:1; }
+.formula .sb, .formula-inline .sb { font-size:.78em; vertical-align:-.22em; }
+
+.formula i, .formula-inline i { font-style:italic; }
+.formula sup, .formula-inline sup { font-size:.76em; vertical-align:.52em; line-height:0; }
+.formula sub, .formula-inline sub { font-size:.76em; vertical-align:-.28em; line-height:0; }
