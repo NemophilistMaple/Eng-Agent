@@ -357,3 +357,55 @@ window.pickCards = function (question) {
   if (!ids.length) return window.KNOWLEDGE_CARDS;
   return window.KNOWLEDGE_CARDS.filter((c) => ids.includes(c.week));
 };
+
+// ─── 学习中心「相关资源」────────────────────────────────────────────
+// 与 X02「权威学会与期刊」知识卡同源：卡里讲"去哪里找可信研究"，这里给可点击的入口。
+// 链接于 2026-12-08 逐个访问核实；英文期刊全文多数需校园网 / 图书馆权限，页面已注明。
+window.LINKS = [
+  {
+    tone: 'orange',
+    title: '期刊：读原始研究',
+    note: '课程里 d′、SEEV、态势感知的原始研究，大多发表在这几本上',
+    items: [
+      { name: 'Human Factors', desc: 'HFES 旗舰刊，人与技术、工具、环境、系统的理论与实践进展', meta: 'SAGE · 英文 · 需机构权限', href: 'https://journals.sagepub.com/home/hfs' },
+      { name: 'Journal of Cognitive Engineering and Decision Making', desc: '认知工作、决策支持、团队协作与训练协议的设计研究', meta: 'SAGE · 英文 · 需机构权限', href: 'https://journals.sagepub.com/home/edm' },
+      { name: 'Ergonomics in Design', desc: '面向实践者的季刊，主打可用性原则怎么落到产品里', meta: 'SAGE · 英文 · 需机构权限', href: 'https://journals.sagepub.com/home/erg' },
+      { name: 'Applied Ergonomics', desc: 'Elsevier 出版，偏应用与现场：办公、工业、消费产品、信息技术', meta: 'ScienceDirect · 英文 · 需机构权限', href: 'https://www.sciencedirect.com/journal/applied-ergonomics' },
+      { name: 'Ergonomics', desc: '60 余年历史的老牌人因期刊，认知、组织、环境工效学都收', meta: 'Taylor & Francis · 英文 · 需机构权限', href: 'https://www.tandfonline.com/journals/terg20' },
+    ],
+  },
+  {
+    tone: 'sky',
+    title: '中文期刊与学会',
+    note: '写中文作业、找中文综述时先看这里',
+    items: [
+      { name: '心理学报', desc: '中文心理学顶刊，实证研究为主；官网可直接读全文', meta: '中科院心理所 · 中文 · 免费全文', href: 'https://journal.psych.ac.cn/xlxb/CN/0439-755X/home.shtml' },
+      { name: '心理科学进展', desc: '以综述为主，入门一个方向、找脉络最快', meta: '中科院心理所 · 中文 · 免费全文', href: 'https://journal.psych.ac.cn/xlkxjz/CN/1671-3710/home.shtml' },
+      { name: '中国心理学会', desc: '学会主页：分支机构、学术年会与奖项信息入口', meta: '中文', href: 'https://www.cpsbeijing.org/' },
+    ],
+  },
+  {
+    tone: 'mint',
+    title: '学会与公开课程',
+    note: '想知道「这些人平时在做什么」，从学会和公开课看最快',
+    items: [
+      { name: 'HFES 期刊与论文集', desc: '一次看全 HFES 旗下期刊与年会论文，成员可读全文', meta: '英文', href: 'https://www.hfes.org/Publications/Journals-and-Proceedings' },
+      { name: 'HFES：什么是人因与工效学', desc: '用一页讲清 HF/E 与心理学、设计、系统的关系', meta: '英文 · 导读', href: 'https://www.hfes.org/About/What-Is-Human-Factors-and-Ergonomics' },
+      { name: 'IEA 国际工效学协会', desc: '全球工效学组织，各国学会、会议与期刊的入口', meta: '英文', href: 'https://iea.cc/' },
+      { name: 'MIT OCW 16.400 Human Factors Engineering', desc: '整套课程大纲、讲义与作业，可与本课逐周对照', meta: '英文 · 公开课程 · 免费', href: 'https://ocw.mit.edu/courses/16-400-human-factors-engineering-fall-2011/' },
+      { name: '北京师范大学心理学部', desc: '本课所在院系：讲座、学术活动与师资方向', meta: '中文', href: 'https://psych.bnu.edu.cn/' },
+    ],
+  },
+  {
+    tone: 'lilac',
+    title: '教材与动手工具',
+    note: '把「看懂」变成「做出来」的那一步',
+    items: [
+      { name: 'Wickens 等《Engineering Psychology and Human Performance》第 5 版', desc: '本课主教材，出版社页有配套学生与教师资源', meta: 'Routledge · 英文', href: 'https://www.routledge.com/9781032011738' },
+      { name: 'Nielsen Norman Group 文章库', desc: '把认知原理落成可检查的界面规范，写设计建议时很好用', meta: '英文 · 免费', href: 'https://www.nngroup.com/articles/' },
+      { name: '中国知网', desc: '中文期刊与学位论文检索；查国内研究现状的起点', meta: '中文 · 需机构权限', href: 'https://www.cnki.net/' },
+      { name: 'jsPsych', desc: '在浏览器里搭实验的 JS 框架，Attention Lab 这类任务常用', meta: '英文 · 开源免费', href: 'https://www.jspsych.org/' },
+      { name: 'PsychoPy', desc: '精确计时与刺激呈现，适合把线上实验搬到实验室复核', meta: '英文 · 开源免费', href: 'https://www.psychopy.org/' },
+    ],
+  },
+];
