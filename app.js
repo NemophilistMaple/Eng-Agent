@@ -462,6 +462,29 @@
     document.getElementById('weekTrack').scrollIntoView({ block: 'center', behavior: 'smooth' });
   });
 
+  // ── 相关资源（期刊 / 学会 / 公开课程 / 工具）──────────
+  // 数据在 knowledge.js 的 window.LINKS，与 X02「权威学会与期刊」知识卡同源，
+  // 卡里讲「去哪里找可信研究」，这里给能点的入口；没有数据就整块不渲染。
+  (function renderLinks() {
+    const box = document.getElementById('resGroups');
+    const groups = window.LINKS || [];
+    if (!box) return;
+    if (!groups.length) { const b = document.getElementById('resBlock'); if (b) b.hidden = true; return; }
+    box.innerHTML = groups.map((g) =>
+      '<section class="res-group" data-tone="' + esc(g.tone || 'orange') + '">' +
+      '<h4><span class="dot" aria-hidden="true"></span><span class="tt">' + esc(g.title) + '</span>' +
+      (g.note ? '<small>' + esc(g.note) + '</small>' : '') + '</h4>' +
+      '<div class="res-grid">' + g.items.map((it) =>
+        '<a class="res-card" href="' + esc(it.href) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="go" aria-hidden="true">↗</span>' +
+        '<b>' + esc(it.name) + '</b>' +
+        '<span>' + esc(it.desc) + '</span>' +
+        (it.meta ? '<em>' + esc(it.meta) + '</em>' : '') +
+        '</a>'
+      ).join('') + '</div></section>'
+    ).join('');
+  })();
+
   // ── 检索 ────────────────────────────────────────
   function doSearch() {
     const kw = document.getElementById('searchInput').value.trim().toLowerCase();
