@@ -136,9 +136,58 @@ async function labelLog(logId, label, note = '') {
 }
 
 // 把模型回答安全地显示成 HTML：先转义，再处理 **粗体**、`代码`、换行（不执行模型输出里的任何 HTML）
+//
+// v9 起支持「整行公式」：提示词要求模型把公式单独写成一行并用反引号包住整行
+// （或写成 $$…$$、```…``` 围栏）。这类行不再当代码，而是排成一条独立公式带（.fm），
+// 免得公式挤在句子中间、字号与正文一样大、等号和减号糊成一团。
 function renderReply(text) {
-  const esc = String(text || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  return esc.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+  const escapeHTML = (s) => String(s == null ? '' : s)
+    .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 只做「看得到差别」的替换：撇号、比较符、箭头、ASCII 减号；不动字母和数字
+  const prettyMath = (s) => String(s || '')
+    .replace(/\s+/g, ' ')
+    .replace(/([A-Za-z])'+(?![A-Za-z])/g, '$1′').replace(/’/g, '′')
+    .replace(/<=/g, '≤').replace(/>=/g, '≥')
+    .replace(/!=/g, '≠').replace(/->/g, '→').replace(/=>/g, '⇒')
+    .replace(/(\w)\s*\/\s*(\w)/g, '$1/$2')
+    .replace(/(^|[\s(=+])\-(?=\s|[\w(])/g, '$1−')
+    .trim();
+  // 斜杠除法 → 真分数（课程排版口径：除法不写 a / b）。只处理「操作数 / 操作数」这一种形态，
+  // 操作数限定为字母数字与括号撇号，避免把网址、日期之类误当成分数。
+  const fracify = (html) => html.replace(
+    /(^|[\s=+−×÷(,])([A-Za-z0-9′().\[\]α-ωΑ-Ω]+)\s*\/\s*([A-Za-z0-9′().\[\]α-ωΑ-Ω]+)/g,
+    (m, pre, a, b) => pre + '<span class="frac frac--tight"><span class="frac__num">' + a +
+      '</span><span class="frac__den">' + b + '</span></span>'
+  );
+  const formulaBlock = (lines) => {
+    const rows = (Array.isArray(lines) ? lines : [lines])
+      .map(prettyMath).filter(Boolean).map(escapeHTML).map(fracify);
+    return rows.length ? '<span class="fm">' + rows.join('<br>') + '</span>' : '';
+  };
+  // 行内：**粗体** + `代码`（副作用是公式里的星号也会变粗体，所以公式行走 formulaBlock）
+  const inline = (s) => escapeHTML(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  // 整行公式的判据：整行就是一个反引号/$$ 包起来的片段，且里面有等号或运算符（
+  // 只有 `SEEV` 这种单词时保留代码样式，不至于把术语也做成公式带）
+  const FORMULA = /[=≈≤≥≠<>+−×÷^′]/;
+
+  const parts = [];
+  let fence = null;
+  String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach((raw) => {
+    const line = raw.trim();
+    if (/^```/.test(line)) {
+      if (fence) { parts.push({ html: formulaBlock(fence), block: true }); fence = null; }
+      else fence = [];
+      return;
+    }
+    if (fence) { if (line) fence.push(line); return; }
+    const m = line.match(/^`([^`]+)`$/) || line.match(/^\$\$([^$]+)\$\$$/);
+    if (m && FORMULA.test(m[1]) && m[1].length <= 120) { parts.push({ html: formulaBlock(m[1]), block: true }); return; }
+    parts.push({ html: inline(raw), block: false });
+  });
+  if (fence) parts.push({ html: formulaBlock(fence), block: true });
+
+  // 块级公式前后不再插 <br>，否则会多出空行
+  return parts.map((p, i) => (i && !p.block && !parts[i - 1].block ? '<br>' : '') + p.html).join('');
 }
 
 window.askAgent = askAgent; window.labelLog = labelLog; window.renderReply = renderReply;
