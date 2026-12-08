@@ -288,6 +288,23 @@
   // 知识卡详情弹层
   const cardModal = document.getElementById('cardModal');
   let modalQuestion = '';
+
+  // 课件原页大图（出处截图）
+  const shotZoom = document.getElementById('shotZoom');
+  const shotZoomImg = document.getElementById('shotZoomImg');
+  const shotZoomCap = document.getElementById('shotZoomCap');
+  function openShot(src, cap) {
+    if (!src) return;
+    shotZoomImg.src = src;
+    shotZoomImg.alt = cap || '课件原页截图';
+    shotZoomCap.textContent = cap || '';
+    shotZoom.hidden = false;
+    setTimeout(() => document.getElementById('shotZoomClose').focus(), 40);
+  }
+  function closeShot() { shotZoom.hidden = true; shotZoomImg.src = ''; }
+  document.getElementById('shotZoomClose').onclick = closeShot;
+  shotZoom.onclick = (e) => { if (e.target === shotZoom || e.target === shotZoomImg) closeShot(); };
+
   function openCard(week, topic) {
     const c = (window.KNOWLEDGE_CARDS || []).find((x) => x.week === week);
     if (!c) return;
@@ -297,13 +314,34 @@
     document.getElementById('modalDef').textContent = k.d;
     document.getElementById('modalEg').textContent = '例：' + k.e;
     document.getElementById('modalSrc').textContent = '课程原文 · ' + k.s + '（' + c.status + '）';
+
+    // 有课件原页时显示截图，点击放大
+    const shotBox = document.getElementById('modalShot');
+    const shotImg = document.getElementById('modalShotImg');
+    const shotCap = document.getElementById('modalShotCap');
+    if (k.shot) {
+      shotImg.src = k.shot;
+      shotImg.alt = c.week + ' 课件 ' + (k.pg || '') + ' 原页截图';
+      shotCap.textContent = '课件原页 · ' + c.week + ' ' + (k.pg || '') + '（点击放大）';
+      shotImg.onclick = () => openShot(k.shot, c.week + ' ' + (k.pg || '') + ' · ' + k.t);
+      shotBox.hidden = false;
+    } else {
+      shotImg.onclick = null;
+      shotImg.removeAttribute('src');
+      shotBox.hidden = true;
+    }
+
     modalQuestion = '请用生活例子讲讲「' + k.t + '」' + (k.d ? '——' + k.d : '');
     cardModal.hidden = false;
     setTimeout(() => document.getElementById('modalClose').focus(), 50);
   }
   document.getElementById('modalClose').onclick = () => { cardModal.hidden = true; };
   cardModal.onclick = (e) => { if (e.target === cardModal) cardModal.hidden = true; };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !cardModal.hidden) cardModal.hidden = true; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!shotZoom.hidden) { closeShot(); return; }
+    if (!cardModal.hidden) cardModal.hidden = true;
+  });
   document.getElementById('modalAsk').onclick = () => {
     cardModal.hidden = true; showView('chat'); ask(modalQuestion);
   };
@@ -450,9 +488,10 @@
   // 回答已写「课程里这样说 / 拓展资料里这样说」时不再重复追加，避免张冠李戴。
   function quoteLink(text) {
     const s = String(text || '');
-    if (/课程里这样说|拓展资料里这样说|教材里这样说/.test(s)) return '';
     const cards = window.KNOWLEDGE_CARDS || [];
     if (!cards.length) return '';
+    // 回答自己已经写了引文句时，不重复追加引文，但仍然给「卡片 + 原页截图」入口
+    const selfCited = /课程里这样说|拓展资料里这样说|教材里这样说/.test(s);
     const norm = (x) => String(x || '').replace(/[\s，。、；：「」『』（）()]/g, '');
     const quote = s.match(/『([^』]{6,160})』/);
     let hit = null;
@@ -476,14 +515,26 @@
     }
     const week = hit.c.week;
     const prefix = /^X/i.test(week) ? '拓展资料里这样说' : '课程里这样说';
-    return '<span class="quote">' + prefix + '：『' + esc(hit.k.d) + '』' +
-      ' <a href="#" data-cite="' + esc(week) + '">→ ' + esc(week) + ' ' + esc(hit.k.t) + '</a></span>';
+    // 有课件原页时，出处后面直接给一个「查看原页截图」入口
+    const shot = hit.k.shot
+      ? ' <a href="#" class="shot-link" data-shot="' + esc(hit.k.shot) +
+        '" data-shotcap="' + esc(week + ' ' + (hit.k.pg || '') + ' · ' + hit.k.t) + '">查看原页截图</a>'
+      : '';
+    const cite = ' <a href="#" data-cite="' + esc(week) + '">→ ' + esc(week) + ' ' + esc(hit.k.t) + '</a>';
+    if (selfCited) {
+      return '<span class="quote quote-lite">出处' + cite + shot + '</span>';
+    }
+    return '<span class="quote">' + prefix + '：『' + esc(hit.k.d) + '』' + cite + shot + '</span>';
   }
   function bindCite(root) {
     root.querySelectorAll('[data-cite]').forEach((a) => a.onclick = (e) => {
       e.preventDefault(); showView('learn'); selectSeries(groupOf(a.dataset.cite));
       const card = document.getElementById('week-' + a.dataset.cite);
       if (card) { card.classList.add('open'); setTimeout(() => card.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); }
+    });
+    root.querySelectorAll('[data-shot]').forEach((a) => a.onclick = (e) => {
+      e.preventDefault();
+      openShot(a.dataset.shot, a.dataset.shotcap || '');
     });
   }
   async function ask(text, isRetry) {
