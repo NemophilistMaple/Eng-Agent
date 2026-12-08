@@ -53,11 +53,21 @@
     <h3 id="modalTitle"></h3>
     <p class="modal-def" id="modalDef"></p>
     <div class="modal-eg" id="modalEg"></div>
+    <figure class="modal-shot" id="modalShot" hidden>
+      <img id="modalShotImg" alt="课件原页截图" loading="lazy" decoding="async">
+      <figcaption id="modalShotCap"></figcaption>
+    </figure>
     <div class="modal-src" id="modalSrc"></div>
     <div class="modal-actions">
       <button type="button" id="modalAsk">让智探工程展开讲讲 →</button>
     </div>
   </div>
+</div>
+
+<div class="shot-zoom" id="shotZoom" hidden role="dialog" aria-modal="true" aria-label="课件原页大图">
+  <img id="shotZoomImg" alt="">
+  <button type="button" class="modal-close" id="shotZoomClose" aria-label="关闭">×</button>
+  <div class="shot-zoom-cap" id="shotZoomCap"></div>
 </div>
 
 <main id="main">
@@ -68,13 +78,13 @@
         <span class="eyebrow">✦ 北京师范大学《工程心理学》学习伙伴</span>
         <h2>关于工程心理学，<br>你想了解<em>什么</em>？</h2>
         <p class="lead">从「看见之后怎么判断」到「设计如何不让人出错」——这里有一本随时能问的课程助手、
-          87 个可检索的概念，以及两个能亲手玩的经典实验。</p>
+          92 个可检索的概念，以及两个能亲手玩的经典实验。</p>
         <div class="actions">
           <button class="btn-primary" type="button" data-view="chat">我想询问 →</button>
           <button class="btn-secondary" type="button" id="exploreBtn">我想先自行探索 ↓</button>
         </div>
         <div class="hero-stats">
-          <div><b>87</b><span>个概念</span></div>
+          <div><b>92</b><span>个概念</span></div>
           <div><b>15</b><span>张知识卡</span></div>
           <div><b>2</b><span>个在线实验</span></div>
         </div>
