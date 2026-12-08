@@ -19,7 +19,7 @@
     // GitHub Pages → 走 Netlify 上的后端，前端不再直连课程代理，也就看不到项目码
     API_BASE: (isLocalServer || isNetlify) ? '' : PROD_API,
     NAME: '智探工程',
-    VERSION: 'v8',          // v8：W01–W09 共 56 条概念都挂上课件原页截图；评分口径仍以 v5 完整回归为准
+    VERSION: 'v9',          // v9：正文公式单独成行（整行反引号 → .fm 公式带）；学习中心新增期刊/学会资源区；评分仍以 v5 完整回归为准
     USE_RETRIEVAL: true,    // true 按问题只拼相关卡（加分项）；false 拼全部卡
     TEMPERATURE: 0.3,       // 0–1.5：越低越稳定，答知识题建议 0.2–0.5
     MAX_TOKENS: 1200,       // 单次回答上限（≤ 2000）
