@@ -26,3 +26,5 @@
   for = "/api/*"
   [headers.values]
     Cache-Control = "no-store"
+
+<!-- v7 构建触发 2026-12-08T10:30 -->
