@@ -12,6 +12,17 @@
   // 导致「有历史会话时整个 app.js 停摆、轮播空白」的偶发卡死。
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 概念定义：有 math 字段的用排版好的公式（真分数 / 根号 / 上下标 / 斜体变量），
+  // 没有的退回纯文本。rows 里是我们自己写的 HTML（只有 i/b/sub/sup/frac），note 一律转义。
+  function defHTML(k, inline) {
+    const m = k && k.math;
+    if (!m || !m.rows || !m.rows.length) return esc(k ? k.d : '');
+    const note = m.note ? (inline ? '；' + esc(m.note) : '<span class="formula-note">' + esc(m.note) + '</span>') : '';
+    // 行内：每条公式各自 nowrap，公式之间允许换行（长式子不会把气泡撑破）
+    if (inline) return m.rows.map((r) => '<span class="formula-inline">' + r + '</span>').join('；') + note;
+    return '<span class="formula">' + m.rows.map((r) => '<span class="formula__row">' + r + '</span>').join('') +
+      '</span>' + note;
+  }
   let messages = [], session = window.newSession(), lastQuestion = '', busy = false;
   let carTimer = null, carReady = false, carHover = false;
 
@@ -311,7 +322,7 @@
     const k = c.concepts.find((x) => x.t === topic) || c.concepts[0];
     document.getElementById('modalWeek').textContent = c.week + ' · ' + c.title;
     document.getElementById('modalTitle').textContent = k.t;
-    document.getElementById('modalDef').textContent = k.d;
+    document.getElementById('modalDef').innerHTML = defHTML(k, false);
     document.getElementById('modalEg').textContent = '例：' + k.e;
     document.getElementById('modalSrc').textContent = '课程原文 · ' + k.s + '（' + c.status + '）';
 
@@ -468,7 +479,7 @@
     box.innerHTML = '<h3>检索「' + esc(kw) + '」· ' + hits.length + ' 条</h3><p>点结果直接跳到对应周次与专题。</p>' +
       '<div class="hit-list">' + hits.map((h) =>
         '<button class="hit" type="button" data-week="' + h.card.week + '" data-topic="' + esc(h.c.t) + '">' +
-        '<b>' + h.card.week + ' · ' + esc(h.c.t) + '</b><span>' + esc(h.c.d) + '</span></button>'
+        '<b>' + h.card.week + ' · ' + esc(h.c.t) + '</b><span>' + defHTML(h.c, true) + '</span></button>'
       ).join('') + '</div>';
     box.querySelectorAll('.hit').forEach((b) => b.onclick = () => openCard(b.dataset.week, b.dataset.topic));
   }
@@ -524,7 +535,7 @@
     if (selfCited) {
       return '<span class="quote quote-lite">出处' + cite + shot + '</span>';
     }
-    return '<span class="quote">' + prefix + '：『' + esc(hit.k.d) + '』' + cite + shot + '</span>';
+    return '<span class="quote">' + prefix + '：『' + defHTML(hit.k, true) + '』' + cite + shot + '</span>';
   }
   function bindCite(root) {
     root.querySelectorAll('[data-cite]').forEach((a) => a.onclick = (e) => {
