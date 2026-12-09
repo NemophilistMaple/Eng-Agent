@@ -205,6 +205,18 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
 .thinking .dots::after { content:""; animation:dots 1.2s steps(4,end) infinite; }
 @keyframes dots { 0%{content:""} 25%{content:"·"} 50%{content:"··"} 75%{content:"···"} }
 .empty { color:var(--ink-400); font-size:var(--fs-sm); text-align:center; padding:var(--sp-3) 0; }
+/* 空态：标题留顶部，提示语与「猜你想问」整块垂直居中（原先挤在 1/4 高处、下面空 300px） */
+#view-chat .inner { display:flex; flex-direction:column; }
+.chat-intro, .suggest { flex:0 0 auto; }
+#log { flex:1 0 auto; }
+.chat-main.is-empty #log { order:2; flex:0 0 auto; margin-top:auto; }
+.chat-main.is-empty .suggest { order:3; width:100%; max-width:720px; margin:0 auto auto; text-align:center; }
+.chat-main.is-empty .empty { padding:0 0 14px; font-size:var(--fs-md); color:var(--ink-500); }
+/* 只有宽屏才居中排 chips 与小标题：窄屏一行放不下时会排成参差的锯齿，左对齐反而整齐 */
+@media (min-width:640px) {
+  .chat-main.is-empty .suggest-head { justify-content:center; }
+  .chat-main.is-empty .chips { justify-content:center; }
+}
 .composer { flex:0 0 auto; background:#fff; border-top:1px solid var(--line); padding:10px var(--sp-2) calc(10px + env(safe-area-inset-bottom)); }
 .composer .row { max-width:900px; margin:0 auto; display:flex; gap:10px; align-items:flex-end; }
 .composer textarea { flex:1; resize:none; height:56px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--cream); color:var(--ink-900); }
@@ -244,7 +256,24 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
 .deep .route i { color:var(--orange-500); font-style:normal; }
 .deep .ask { margin-top:12px; background:var(--orange-500); color:#fff; border:0; border-radius:var(--r-sm); padding:7px 16px; font-weight:600; }
 
-/* 横向滚动的周次轨道 */
+/* 横向滚动的周次轨道（两侧渐隐 + 翻页按钮：让「后面还有」看得出来） */
+.week-wrap { position:relative; }
+.week-wrap::before, .week-wrap::after {
+  content:""; position:absolute; top:0; bottom:14px; width:56px; z-index:2;
+  pointer-events:none; opacity:0; transition:opacity .18s ease;
+}
+.week-wrap::before { left:0; background:linear-gradient(90deg,var(--cream) 12%,rgba(255,252,245,0)); }
+.week-wrap::after { right:0; background:linear-gradient(270deg,var(--cream) 12%,rgba(255,252,245,0)); }
+.week-wrap.is-scrollable:not(.at-start)::before { opacity:1; }
+.week-wrap.is-scrollable:not(.at-end)::after { opacity:1; }
+.week-nav { position:absolute; top:calc(50% - 8px); transform:translateY(-50%); z-index:3;
+  width:34px; height:34px; display:grid; place-items:center; padding:0 0 2px;
+  border-radius:50%; background:rgba(255,255,255,.96); border:1px solid var(--line);
+  color:var(--ink-700); font-size:21px; line-height:1; box-shadow:var(--sh-2); }
+.week-nav:hover { color:var(--orange-700); border-color:var(--orange-300); }
+.week-nav.prev { left:-9px; }
+.week-nav.next { right:-9px; }
+.week-nav[hidden] { display:none; }
 .week-track { display:flex; gap:12px; overflow-x:auto; padding:4px 2px 12px; scroll-snap-type:x mandatory; }
 .week-track::-webkit-scrollbar { height:8px; }
 .week-track::-webkit-scrollbar-thumb { background:var(--orange-100); border-radius:8px; }
@@ -340,15 +369,37 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
 .res-group[data-tone="lilac"] h4 .dot { background:var(--lilac-500); }
 .res-group h4 .tt { flex:0 0 auto; }
 .res-group h4 small { flex:0 1 auto; min-width:0; font-weight:400; font-size:var(--fs-xs); color:var(--ink-400); }
-.res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:10px; }
+/* 资源卡栅格：固定列数 + 首张跨列，保证每组最后一行不留空洞。
+   5 条在 3 列下是 6 格，让首张占 2 格正好填满；3 条在 2 列下同理。
+   跨列的那张自动变成「横条卡」（名称左、权限右），看起来是刻意排版而非漏位。
+   注意：跨列只在 ≥640px 生效——单列时 span 2 会撑出一条隐式列，把卡片压扁。 */
+.res-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+@media (min-width:640px) {
+  .res-group[data-count="5"] .res-card:first-child { grid-column:span 2; display:grid;
+    grid-template-columns:minmax(0,1fr) auto; column-gap:16px; row-gap:2px; align-items:baseline;
+    align-content:center; padding-right:36px; }
+  .res-group[data-count="5"] .res-card:first-child > b { grid-column:1; grid-row:1; }
+  .res-group[data-count="5"] .res-card:first-child > em { grid-column:2; grid-row:1; text-align:right; }
+  .res-group[data-count="5"] .res-card:first-child > span:not(.go) { grid-column:1 / -1; grid-row:2; }
+}
+@media (min-width:640px) and (max-width:959px) {
+  .res-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .res-group[data-count="3"] .res-card:first-child { grid-column:span 2; display:grid;
+    grid-template-columns:minmax(0,1fr) auto; column-gap:16px; row-gap:2px; align-items:baseline;
+    align-content:center; padding-right:36px; }
+  .res-group[data-count="3"] .res-card:first-child > b { grid-column:1; grid-row:1; }
+  .res-group[data-count="3"] .res-card:first-child > em { grid-column:2; grid-row:1; text-align:right; }
+  .res-group[data-count="3"] .res-card:first-child > span:not(.go) { grid-column:1 / -1; grid-row:2; }
+}
+@media (max-width:639px) { .res-grid { grid-template-columns:1fr; } }
 .res-card { position:relative; display:flex; flex-direction:column; gap:3px; padding:11px 30px 11px 13px; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line); border-left:3px solid var(--orange-300); border-radius:var(--r-sm); box-shadow:var(--sh-1); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
 .res-group[data-tone="sky"] .res-card { border-left-color:var(--sky-300); }
 .res-group[data-tone="mint"] .res-card { border-left-color:var(--mint-500); }
 .res-group[data-tone="lilac"] .res-card { border-left-color:var(--lilac-500); }
 .res-card:hover { transform:translateY(-2px); box-shadow:var(--sh-2); border-color:var(--orange-100); }
-.res-card b { font-size:var(--fs-sm); color:var(--ink-900); }
-.res-card span { font-size:var(--fs-xs); color:var(--ink-500); line-height:1.6; }
-.res-card em { font-style:normal; font-size:11px; color:var(--ink-400); letter-spacing:.2px; }
+.res-card b { font-size:var(--fs-md); color:var(--ink-900); }
+.res-card span { font-size:var(--fs-sm); color:var(--ink-500); line-height:1.6; }
+.res-card em { font-style:normal; font-size:var(--fs-xs); color:var(--ink-400); letter-spacing:.2px; }
 .res-card .go { position:absolute; top:10px; right:11px; font-size:var(--fs-sm); color:var(--orange-500); }
 .res-group[data-tone="sky"] .res-card .go { color:var(--sky-500); }
 .res-group[data-tone="mint"] .res-card .go { color:var(--mint-500); }
