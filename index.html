@@ -151,7 +151,7 @@
               <button class="chip" type="button" data-q="工作记忆容量到底是 7±2 还是 4±1？课程用哪个口径？"><span class="kind">辨析</span>7±2 还是 4±1？</button>
             </div>
           </div>
-          <div id="log" role="log" aria-live="polite"><p class="empty">还没有对话。点上面的「猜你想问」开始，或直接提问。</p></div>
+          <div id="log" role="log" aria-live="polite"><p class="empty">还没有对话。选一个推荐问题开始，或直接在下面输入。</p></div>
         </div>
         <form class="composer" id="f">
           <div class="row">
@@ -190,8 +190,12 @@
         <button class="ask" type="button" data-q="用作业一和作业二的例子，讲讲 SDT 和注意实验室这条主线。">让智探工程讲这条主线 →</button>
       </div>
 
-      <!-- 周次横向轨道 -->
-      <div class="week-track" id="weekTrack"></div>
+      <!-- 周次横向轨道：两侧渐隐 + 翻页按钮，明确「后面还有」 -->
+      <div class="week-wrap" id="weekWrap">
+        <button class="week-nav prev" id="weekPrev" type="button" aria-label="向前浏览周次" hidden>‹</button>
+        <div class="week-track" id="weekTrack"></div>
+        <button class="week-nav next" id="weekNext" type="button" aria-label="向后浏览周次" hidden>›</button>
+      </div>
 
       <!-- 课程主线：填充并串起十周 -->
       <div class="path-block">
