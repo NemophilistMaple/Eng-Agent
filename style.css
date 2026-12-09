@@ -210,10 +210,12 @@ main { flex:1 1 auto; min-height:0; position:relative; z-index:1; }
 .chat-intro, .suggest { flex:0 0 auto; }
 #log { flex:1 0 auto; }
 .chat-main.is-empty #log { order:2; flex:0 0 auto; margin-top:auto; }
-.chat-main.is-empty .suggest { order:3; width:100%; max-width:720px; margin:0 auto auto; text-align:center; }
-.chat-main.is-empty .empty { padding:0 0 14px; font-size:var(--fs-md); color:var(--ink-500); }
-/* 只有宽屏才居中排 chips 与小标题：窄屏一行放不下时会排成参差的锯齿，左对齐反而整齐 */
+.chat-main.is-empty .suggest { order:3; width:100%; max-width:720px; margin:0 auto auto; }
+/* 清掉 <p> 的默认外边距：否则它会穿透 #log 上边界，把整块挤得偏下 */
+.chat-main.is-empty .empty { margin:0; padding:0 0 14px; font-size:var(--fs-md); color:var(--ink-500); text-align:center; }
+/* 只有宽屏才居中排版：窄屏一行放不下会排成参差的锯齿，整体左对齐反而整齐 */
 @media (min-width:640px) {
+  .chat-main.is-empty .suggest { text-align:center; }
   .chat-main.is-empty .suggest-head { justify-content:center; }
   .chat-main.is-empty .chips { justify-content:center; }
 }
