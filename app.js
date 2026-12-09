@@ -8,6 +8,39 @@
   const q = document.getElementById('q');
   const send = document.getElementById('send');
   const chatScroll = document.getElementById('chatScroll');
+  // ── 周次轨道：两侧渐隐 + 翻页按钮。卡片被切掉一半时，用户才知道「后面还有」。──
+  const weekWrap = document.getElementById('weekWrap');
+  const weekTrack = document.getElementById('weekTrack');
+  const weekPrev = document.getElementById('weekPrev');
+  const weekNext = document.getElementById('weekNext');
+  function syncWeekNav() {
+    if (!weekWrap || !weekTrack) return;
+    const max = weekTrack.scrollWidth - weekTrack.clientWidth;
+    const scrollable = max > 4;
+    const atStart = !scrollable || weekTrack.scrollLeft <= 2;
+    const atEnd = !scrollable || weekTrack.scrollLeft >= max - 2;
+    weekWrap.classList.toggle('is-scrollable', scrollable);
+    weekWrap.classList.toggle('at-start', atStart);
+    weekWrap.classList.toggle('at-end', atEnd);
+    weekPrev.hidden = atStart;
+    weekNext.hidden = atEnd;
+  }
+  if (weekTrack) {
+    const stepWeek = (dir) => weekTrack.scrollBy({
+      left: dir * Math.max(280, Math.round(weekTrack.clientWidth * 0.72)),
+      behavior: 'smooth',
+    });
+    weekPrev.onclick = () => stepWeek(-1);
+    weekNext.onclick = () => stepWeek(1);
+    weekTrack.addEventListener('scroll', syncWeekNav, { passive: true });
+    window.addEventListener('resize', syncWeekNav);
+  }
+  // ── 对话空态：#log 里只剩一句 .empty 时，把「猜你想问」整块挪到垂直居中 ──
+  const chatMain = document.querySelector('.chat-main');
+  function syncEmptyState() {
+    if (chatMain && log) chatMain.classList.toggle('is-empty', !!log.querySelector('.empty'));
+  }
+  if (log && window.MutationObserver) new MutationObserver(syncEmptyState).observe(log, { childList: true });
   // 所有工具函数必须先定义再使用：曾因 renderHistory() 早于 const esc 触发 TDZ，
   // 导致「有历史会话时整个 app.js 停摆、轮播空白」的偶发卡死。
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g,
@@ -112,7 +145,7 @@
       if (wasCurrent) {
         session = window.newSession(); messages = [];
         document.getElementById('sess').textContent = session.slice(0, 10);
-        log.innerHTML = '<p class="empty">新对话已开始。问一个工程心理学的问题吧。</p>';
+        log.innerHTML = '<p class="empty">新对话已开始。选一个推荐问题，或直接在下面输入。</p>';
         ensureCurrent();
       }
       flushHistory(); renderHistory();
@@ -131,7 +164,7 @@
       if (m.role === 'user') add('user', renderReply(m.content));
       else { const d = add('bot', renderReply(m.content) + quoteLink(m.content)); bindCite(d); }
     });
-    if (!messages.length) log.innerHTML = '<p class="empty">还没有对话。点上面的「猜你想问」开始，或直接提问。</p>';
+    if (!messages.length) log.innerHTML = '<p class="empty">还没有对话。选一个推荐问题开始，或直接在下面输入。</p>';
     closeDrawer();
   }
   function startNewSession() {
@@ -139,7 +172,7 @@
     history = history.filter((h) => (h.messages || []).length);   // 顺手清掉之前的空会话
     session = window.newSession(); messages = [];
     document.getElementById('sess').textContent = session.slice(0, 10);
-    log.innerHTML = '<p class="empty">新对话已开始。问一个工程心理学的问题吧。</p>';
+    log.innerHTML = '<p class="empty">新对话已开始。选一个推荐问题，或直接在下面输入。</p>';
     ensureCurrent(); closeDrawer();
     q.focus();
   }
@@ -156,6 +189,7 @@
   }
   ensureCurrent();   // 新会话立即出现在常驻侧栏，不必等到第一次回答
   renderHistory();
+  syncEmptyState();
 
   // ── 视图切换 + 导航滑动块 ───────────────────────
   const topnav = document.getElementById('topnav');
@@ -294,6 +328,9 @@
       read['week-' + el.id.replace('week-', '')] = open; saveRead();
     });
     track.querySelectorAll('.kw-chip').forEach((b) => b.onclick = () => openCard(b.dataset.week, b.dataset.topic));
+    // 换系列后卡片数变了：立刻重算是否溢出（隐藏状态下 clientWidth 为 0，等一帧再补一次）
+    syncWeekNav();
+    requestAnimationFrame(syncWeekNav);
   }
 
   // 知识卡详情弹层
@@ -471,7 +508,7 @@
     if (!box) return;
     if (!groups.length) { const b = document.getElementById('resBlock'); if (b) b.hidden = true; return; }
     box.innerHTML = groups.map((g) =>
-      '<section class="res-group" data-tone="' + esc(g.tone || 'orange') + '">' +
+      '<section class="res-group" data-tone="' + esc(g.tone || 'orange') + '" data-count="' + g.items.length + '">' +
       '<h4><span class="dot" aria-hidden="true"></span><span class="tt">' + esc(g.title) + '</span>' +
       (g.note ? '<small>' + esc(g.note) + '</small>' : '') + '</h4>' +
       '<div class="res-grid">' + g.items.map((it) =>
